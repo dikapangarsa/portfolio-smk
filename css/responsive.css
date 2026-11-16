@@ -1,0 +1,131 @@
+/* ===================================================
+   RESPONSIVE.CSS - Media Queries (HP, Tablet, Desktop)
+   Mobile-First & Breakpoints
+   =================================================== */
+
+/* ---------- Tablet (< 992px) ---------- */
+@media (max-width: 992px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 40px;
+  }
+
+  .badge-status {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-cta {
+    justify-content: center;
+  }
+
+  .game-wrapper {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .game-controls {
+    width: 100%;
+    max-width: 440px;
+  }
+}
+
+/* ---------- Smartphone / Mobile (< 768px) ---------- */
+@media (max-width: 768px) {
+  .section {
+    padding: 60px 0;
+  }
+
+  .section-title {
+    font-size: 1.8rem;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  /* Hamburger Menu Tampilan Mobile */
+  .nav-toggle {
+    display: block;
+    cursor: pointer;
+  }
+
+  .nav-menu {
+    position: fixed;
+    top: 70px;
+    left: -100%;
+    width: 100%;
+    height: calc(100vh - 70px);
+    background-color: var(--bg-main);
+    border-bottom: 1px solid var(--border-color);
+    padding: 30px 20px;
+    transition: left 0.3s ease;
+    overflow-y: auto;
+  }
+
+  .nav-menu.show-menu {
+    left: 0;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  .nav-link {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  /* Penyesuaian Avatar Hero di Layar HP */
+  .avatar-card {
+    width: 200px;
+    height: 200px;
+  }
+
+  .avatar-icon {
+    font-size: 3.5rem;
+  }
+
+  /* Papan Ular Tangga di HP: Sangat Pas & Lega */
+  .game-board {
+    max-width: min(92vw, 360px);
+  }
+
+  .tile {
+    padding: 2px;
+  }
+
+  .tile-num {
+    font-size: 0.62rem;
+  }
+
+  .tile-badge {
+    font-size: 0.55rem;
+  }
+
+  .pawn {
+    width: 11px;
+    height: 11px;
+  }
+
+  .contact-box {
+    padding: 24px 16px;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-cta .btn {
+    width: 100%;
+  }
+}

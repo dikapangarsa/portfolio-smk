@@ -1,0 +1,246 @@
+/* ===================================================
+   GAME.CSS - Styling Fitur "Game" (Ular Tangga 8 x 8)
+   Mode: Pemain vs Komputer/Bot
+   =================================================== */
+
+.game-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 36px;
+  align-items: start;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* ---------- Container & Papan 8x8 ---------- */
+.board-container {
+  display: flex;
+  justify-content: center;
+}
+
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1 / 1;
+  background-color: #0d1322;
+  border: 3px solid #1e293b;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+}
+
+/* Kotak Sel / Tile */
+.tile {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  transition: var(--transition);
+  font-size: 0.75rem;
+}
+
+.tile-even {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+.tile-odd {
+  background-color: rgba(15, 23, 42, 0.6);
+}
+
+/* Penanda Nomor Kotak */
+.tile-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* Start & Finish Highlight */
+.tile-start {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), transparent);
+  border: 1px solid var(--accent);
+}
+
+.tile-start .tile-num {
+  color: var(--accent);
+}
+
+.tile-finish {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), transparent);
+  border: 1px solid #f59e0b;
+}
+
+.tile-finish .tile-num {
+  color: #f59e0b;
+}
+
+/* Indikator Ular & Tangga */
+.tile-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 3px;
+  border-radius: 4px;
+  align-self: flex-end;
+}
+
+.badge-ladder {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: var(--accent);
+}
+
+.badge-snake {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+}
+
+/* Wadah Bidak Pemain */
+.tile-pawns {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  margin-top: auto;
+  min-height: 18px;
+}
+
+.pawn {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pawn-user {
+  background-color: var(--user-color);
+  box-shadow: 0 0 8px var(--user-color);
+}
+
+.pawn-bot {
+  background-color: var(--bot-color);
+  box-shadow: 0 0 8px var(--bot-color);
+}
+
+/* ---------- Panel Kontrol & Skor ---------- */
+.game-controls {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Status Bidak Pemain */
+.players-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+}
+
+.player-pill.active {
+  border-color: var(--primary);
+  background-color: rgba(59, 130, 246, 0.1);
+}
+
+.player-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dot-user { background-color: var(--user-color); }
+.dot-bot { background-color: var(--bot-color); }
+
+.player-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex: 1;
+  margin-left: 10px;
+}
+
+.player-pos {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Kotak Dadu */
+.dice-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.dice-display {
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--primary);
+  user-select: none;
+  transition: transform 0.3s ease;
+}
+
+.dice-display.rolling {
+  animation: diceRoll 0.4s infinite linear;
+}
+
+@keyframes diceRoll {
+  0% { transform: rotate(0deg) scale(0.9); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(0.9); }
+}
+
+.btn-dice {
+  width: 80%;
+  padding: 12px 18px;
+}
+
+/* Log Status */
+.game-log-box {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.log-title {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-status-text {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  min-height: 40px;
+  line-height: 1.4;
+}
+
+/* Tombol Reset */
+.btn-reset {
+  width: 100%;
+}

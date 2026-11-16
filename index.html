@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal Portfolio Website Siswa SMK - Web Developer & Tech Enthusiast">
+  <title>Portofolio Siswa SMK | Web Developer</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Remix Icon CDN (Ikon Ringan & Modern) -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar-header" id="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="nav-logo">
+        <span class="logo-accent">&lt;</span>SMK<span class="logo-accent">/&gt;</span>
+      </a>
+
+      <!-- Menu Navigasi Desktop -->
+      <nav class="nav-menu" id="navMenu">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#skills" class="nav-link">Skills</a></li>
+          <li><a href="#projects" class="nav-link">Projects</a></li>
+          <li><a href="#game" class="nav-link">Game</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Tombol Hamburger Mobile -->
+      <button class="nav-toggle" id="navToggle" aria-label="Buka Menu">
+        <i class="ri-menu-3-line" id="navToggleIcon"></i>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 1. HOME / HERO ================= -->
+    <section class="section hero-section" id="home">
+      <div class="container hero-container">
+        <div class="hero-content">
+          <div class="badge-status">
+            <span class="badge-dot"></span> Siswa SMK | Rekayasa Perangkat Lunak
+          </div>
+          <h1 class="hero-title">
+            Halo, Saya <span class="text-highlight">[Nama Siswa]</span>
+          </h1>
+          <p class="hero-subtitle">
+            Junior Web Developer yang bersemangat mempelajari pembuatan website modern, responsif, dan interaktif.
+          </p>
+          <div class="hero-cta">
+            <a href="#projects" class="btn btn-primary">
+              <i class="ri-folder-open-line"></i> Lihat Proyek
+            </a>
+            <a href="#contact" class="btn btn-secondary">
+              <i class="ri-mail-send-line"></i> Hubungi Saya
+            </a>
+          </div>
+        </div>
+        <div class="hero-avatar">
+          <div class="avatar-card">
+            <i class="ri-code-box-line avatar-icon"></i>
+            <p class="avatar-tag">Code. Build. Learn.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. ABOUT ================= -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">About Me</h2>
+          <p class="section-subtitle">Mengenal lebih dekat latar belakang dan fokus belajar saya</p>
+        </div>
+        <div class="about-card">
+          <div class="about-text">
+            <p>
+              Saya adalah seorang siswa aktif di <strong>SMK Negeri [Nama Sekolah]</strong> pada jurusan 
+              <strong>Rekayasa Perangkat Lunak (RPL)</strong>. Saya memiliki ketertarikan mendalam pada pengembangan frontend web dan logika pemrograman.
+            </p>
+            <p>
+              Melalui pembelajaran di sekolah serta proyek mandiri, saya terbiasa membangun antarmuka web yang bersih, rapi di perangkat mobile, dan mudah dioperasikan.
+            </p>
+            <div class="about-status">
+              <i class="ri-checkbox-circle-fill status-icon"></i>
+              <span>Terbuka untuk program Praktik Kerja Lapangan (PKL) & proyek kolaborasi.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. SKILLS ================= -->
+    <section class="section skills-section" id="skills">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Skills & Tools</h2>
+          <p class="section-subtitle">Teknologi dan perangkat yang saya pelajari serta gunakan</p>
+        </div>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <i class="ri-html5-fill skill-icon html-color"></i>
+            <h3>HTML5</h3>
+            <p>Struktur semantik & aksesibilitas standar web</p>
+          </div>
+          <div class="skill-card">
+            <i class="ri-css3-fill skill-icon css-color"></i>
+            <h3>CSS3</h3>
+            <p>Flexbox, CSS Grid, animasi & responsive design</p>
+          </div>
+          <div class="skill-card">
+            <i class="ri-javascript-fill skill-icon js-color"></i>
+            <h3>JavaScript</h3>
+            <p>DOM manipulation, event handling & logika game</p>
+          </div>
+          <div class="skill-card">
+            <i class="ri-git-branch-line skill-icon git-color"></i>
+            <h3>Git & GitHub</h3>
+            <p>Version control & dokumentasi repositori</p>
+          </div>
+          <div class="skill-card">
+            <i class="ri-terminal-box-line skill-icon tool-color"></i>
+            <h3>VS Code</h3>
+            <p>Code editor utama dan ekstensi produktivitas</p>
+          </div>
+          <div class="skill-card">
+            <i class="ri-cloud-line skill-icon vercel-color"></i>
+            <h3>Vercel</h3>
+            <p>Deployment dan continuous integration gratis</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. PROJECTS ================= -->
+    <section class="section projects-section" id="projects">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Projects</h2>
+          <p class="section-subtitle">Hasil karya dan tugas praktik yang telah saya selesaikan</p>
+        </div>
+        <div class="projects-grid">
+          <!-- Proyek 1: Portofolio Web -->
+          <article class="project-card">
+            <div class="project-preview">
+              <i class="ri-window-line preview-icon"></i>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span class="tag">HTML5</span>
+                <span class="tag">CSS3</span>
+                <span class="tag">JavaScript</span>
+              </div>
+              <h3 class="project-title">Personal Portfolio Website</h3>
+              <p class="project-desc">
+                Website profil interaktif dengan fitur mini game 8x8 dan layout responsif untuk berbagai ukuran layar.
+              </p>
+              <div class="project-links">
+                <a href="#home" class="btn-link"><i class="ri-eye-line"></i> Demo</a>
+                <a href="https://github.com" target="_blank" rel="noopener" class="btn-link"><i class="ri-github-line"></i> Kode</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Proyek 2: Placeholder Tugas Sekolah -->
+          <article class="project-card">
+            <div class="project-preview">
+              <i class="ri-calculator-line preview-icon"></i>
+            </div>
+            <div class="project-body">
+              <div class="project-tags">
+                <span class="tag">JavaScript</span>
+                <span class="tag">CSS Grid</span>
+              </div>
+              <h3 class="project-title">Aplikasi Web Interaktif</h3>
+              <p class="project-desc">
+                Aplikasi tugas praktik sekolah untuk mendemonstrasikan algoritma dan manipulasi tampilan.
+              </p>
+              <div class="project-links">
+                <a href="#" class="btn-link disabled"><i class="ri-time-line"></i> Segera Hadir</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. GAME (ULAR TANGGA 8x8: PEMAIN VS BOT) ================= -->
+    <section class="section game-section" id="game">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Game</h2>
+          <p class="section-subtitle">Uji keberuntungan Anda melawan Komputer di papan 8 x 8 (64 kotak)</p>
+        </div>
+
+        <div class="game-wrapper">
+          <!-- Area Papan Permainan -->
+          <div class="board-container">
+            <div class="game-board" id="gameBoard">
+              <!-- Grid 8x8 (64 kotak) akan dirender oleh js/game.js -->
+            </div>
+          </div>
+
+          <!-- Panel Kontrol & Skor Game -->
+          <div class="game-controls">
+            <!-- Kartu Info Pemain -->
+            <div class="players-info">
+              <div class="player-pill player-user">
+                <span class="player-dot dot-user"></span>
+                <span class="player-name">Anda (Biru)</span>
+                <span class="player-pos" id="playerPos">Kotak: 1</span>
+              </div>
+              <div class="player-pill player-bot">
+                <span class="player-dot dot-bot"></span>
+                <span class="player-name">Bot (Merah)</span>
+                <span class="player-pos" id="botPos">Kotak: 1</span>
+              </div>
+            </div>
+
+            <!-- Tampilan Dadu & Tombol Lempar -->
+            <div class="dice-box">
+              <div class="dice-display" id="diceDisplay">⚀</div>
+              <button class="btn btn-primary btn-dice" id="diceBtn">
+                <i class="ri-dice-line"></i> Kocok Dadu
+              </button>
+            </div>
+
+            <!-- Log Status Permainan -->
+            <div class="game-log-box">
+              <h4 class="log-title"><i class="ri-history-line"></i> Catatan Langkah:</h4>
+              <p class="game-status-text" id="gameStatus">Tekan "Kocok Dadu" untuk memulai permainan!</p>
+            </div>
+
+            <!-- Tombol Reset -->
+            <button class="btn btn-secondary btn-reset" id="resetBtn">
+              <i class="ri-restart-line"></i> Mulai Ulang Game
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. CONTACT ================= -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Contact</h2>
+          <p class="section-subtitle">Mari terhubung melalui email atau jaringan profesional</p>
+        </div>
+        <div class="contact-box">
+          <p class="contact-note">
+            Ingin berdiskusi mengenai proyek web, magang SMK, atau kolaborasi belajar? Silakan hubungi saya melalui saluran di bawah ini:
+          </p>
+
+          <!-- Email Direct Button -->
+          <div class="contact-action">
+            <a href="mailto:emailanda@example.com" class="btn btn-primary btn-email">
+              <i class="ri-mail-line"></i> Kirim Pesan ke Email Saya
+            </a>
+          </div>
+
+          <!-- Social Media Links (Tanpa Nomor Telepon) -->
+          <div class="social-links">
+            <a href="https://github.com" target="_blank" rel="noopener" class="social-btn" aria-label="GitHub">
+              <i class="ri-github-fill"></i>
+              <span>GitHub</span>
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener" class="social-btn" aria-label="LinkedIn">
+              <i class="ri-linkedin-box-fill"></i>
+              <span>LinkedIn</span>
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+              <i class="ri-instagram-fill"></i>
+              <span>Instagram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; <span id="currentYear">2026</span> [Nama Siswa]. All Rights Reserved.</p>
+      <p class="footer-sub">Dibangun dengan HTML5 Semantik, Modern CSS & Vanilla JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Modules -->
+  <script src="js/main.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
