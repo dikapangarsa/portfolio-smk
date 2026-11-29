@@ -249,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
       scale: 0.6,
       opacity: 0,
       stagger: {
-        grid: [8, 8],
+        grid: [10, 10],
         from: 'center',
         amount: 0.35
       },

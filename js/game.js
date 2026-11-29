@@ -1,36 +1,43 @@
 /**
  * ===================================================
- * GAME.JS - Logika Lengkap Game Ular Tangga (8 x 8: 64 Kotak)
+ * GAME.JS - Logika Lengkap Game Ular Tangga 10 x 10 (100 Kotak)
  * Fitur:
- * 1. Papan 8x8 lega dan jelas (Nomor 1 sampai 64 terlihat nyata).
- * 2. Visual Grafis Tangga (🪜) dan Ular (🐍) melintang via SVG Vector.
- * 3. Animasi Pion Melangkah Kotak demi Kotak sesuai angka dadu.
- * 4. Mode Permainan: Pemain (Biru) vs Bot Komputer (Merah).
+ * 1. Papan 10x10 (100 Kotak) diperluas, nomor 1 sampai 100 terlihat jelas.
+ * 2. Posisi Tangga dan Ular 100% presisi mengacu langsung ke titik pusat kotak tujuan.
+ * 3. Layering z-index: Tangga & Ular (SVG) berada DI BAWAH pion, sehingga pion tidak tertutup.
+ * 4. Animasi pion melangkah kotak demi kotak (step-by-step) sesuai angka dadu.
  * ===================================================
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Konstanta Ukuran Papan
-  const TOTAL_TILES = 64;
-  const BOARD_SIZE = 8;
+  // Ukuran Papan 10x10 = 100 Kotak
+  const TOTAL_TILES = 100;
+  const BOARD_SIZE = 10;
 
-  // Pemetaan Tangga (Naik) & Ular (Turun)
-  // Key: Kotak Asal, Value: Kotak Tujuan
+  // Pemetaan Tangga (Naik) & Ular (Turun) yang Seimbang untuk Papan 100 Kotak
+  // Key: Kotak Awal, Value: Kotak Tujuan
   const LADDERS = {
-    4: 18,
-    12: 31,
-    25: 45,
-    36: 58
+    4: 25,
+    13: 46,
+    33: 49,
+    42: 63,
+    50: 69,
+    62: 81,
+    74: 92
   };
 
   const SNAKES = {
-    28: 10,
-    42: 22,
-    53: 33,
-    62: 38
+    27: 5,
+    40: 3,
+    43: 18,
+    54: 31,
+    66: 45,
+    76: 58,
+    89: 53,
+    99: 41
   };
 
-  // Simbol Unicode Wajah Dadu 1 - 6
+  // Simbol Unicode Dadu 1 - 6
   const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
   // State Permainan
@@ -42,6 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Elemen DOM
   const gameBoard = document.getElementById('gameBoard');
   const boardSvgOverlay = document.getElementById('boardSvgOverlay');
+  const userPawn = document.getElementById('userPawn');
+  const botPawn = document.getElementById('botPawn');
   const diceDisplay = document.getElementById('diceDisplay');
   const diceBtn = document.getElementById('diceBtn');
   const resetBtn = document.getElementById('resetBtn');
@@ -50,33 +59,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const playerPosEl = document.getElementById('playerPos');
   const botPosEl = document.getElementById('botPos');
 
-  // Helper fungsi jeda asynchronous
+  // Helper jeda waktu asynchronous
   const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
   /**
-   * 1. Menghitung Koordinat Persen (0-100%) Tengah Setiap Kotak
-   * Mengikuti pola Zig-Zag 8 baris x 8 kolom
+   * 1. Menghitung Koordinat Titik Pusat Kotak
+   * Mengambil posisi fisik nyata elemen kotak di DOM agar 100% presisi dan tidak pernah meleset
    */
-  function tileToCoord(num) {
-    const row = Math.floor((num - 1) / BOARD_SIZE) + 1; // 1 (bawah) s/d 8 (atas)
-    const indexInRow = (num - 1) % BOARD_SIZE;
-    // Baris ganjil: kiri ke kanan (1 -> 8), Baris genap: kanan ke kiri (8 -> 1)
+  function getTileCenter(tileNum) {
+    const tileEl = document.querySelector(`.tile[data-tile="${tileNum}"]`);
+    if (tileEl && gameBoard) {
+      const boardRect = gameBoard.getBoundingClientRect();
+      const tileRect = tileEl.getBoundingClientRect();
+      if (boardRect.width > 0 && boardRect.height > 0) {
+        const x = ((tileRect.left + tileRect.width / 2 - boardRect.left) / boardRect.width) * 100;
+        const y = ((tileRect.top + tileRect.height / 2 - boardRect.top) / boardRect.height) * 100;
+        return { x, y };
+      }
+    }
+
+    // Perhitungan matematis cadangan untuk papan 10x10 zig-zag
+    const row = Math.floor((tileNum - 1) / BOARD_SIZE) + 1; // 1 (bawah) s/d 10 (atas)
+    const indexInRow = (tileNum - 1) % BOARD_SIZE;
     const col = (row % 2 === 1) ? (indexInRow + 1) : (BOARD_SIZE - indexInRow);
     const x = (col - 0.5) * (100 / BOARD_SIZE);
     const y = (BOARD_SIZE - row + 0.5) * (100 / BOARD_SIZE);
-    return { x, y, row, col };
+    return { x, y };
   }
 
   /**
-   * 2. Menggambar Tangga dan Ular secara Visual di Atas Papan (SVG Vector)
+   * 2. Menggambar Tangga dan Ular secara Visual di Layer SVG
+   * Berada di bawah pion dan pas di kotak asal serta kotak tujuan
    */
   function drawSnakesAndLaddersSvg() {
     if (!boardSvgOverlay) return;
 
-    // Bersihkan SVG lama
     boardSvgOverlay.innerHTML = '';
 
-    // Definisikan Gradient dan Shadow Filter untuk Ular & Tangga
+    // Defs untuk Gradient dan Drop Shadow
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     defs.innerHTML = `
       <linearGradient id="snakeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -84,36 +104,27 @@ document.addEventListener('DOMContentLoaded', () => {
         <stop offset="50%" stop-color="#f97316" />
         <stop offset="100%" stop-color="#b91c1c" />
       </linearGradient>
-      <linearGradient id="ladderGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#34d399" />
-        <stop offset="100%" stop-color="#059669" />
-      </linearGradient>
-      <filter id="glowGreen" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="0" stdDeviation="0.8" flood-color="#10b981" flood-opacity="0.6"/>
-      </filter>
-      <filter id="glowRed" x="-20%" y="-20%" width="140%" height="140%">
-        <feDropShadow dx="0" dy="0" stdDeviation="0.8" flood-color="#ef4444" flood-opacity="0.6"/>
-      </filter>
     `;
     boardSvgOverlay.appendChild(defs);
 
-    // Wadah Tangga
+    // Wadah Gambar Tangga
     const laddersGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     laddersGroup.setAttribute('id', 'laddersGroup');
 
-    // Gambar Setiap Tangga (2 Rel Vertikal + Anak Tangga Horizontal)
     for (const [startTile, endTile] of Object.entries(LADDERS)) {
-      const p1 = tileToCoord(Number(startTile));
-      const p2 = tileToCoord(Number(endTile));
+      const p1 = getTileCenter(Number(startTile));
+      const p2 = getTileCenter(Number(endTile));
 
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
       const dist = Math.hypot(dx, dy);
+      if (dist === 0) continue;
+
       const nx = -dy / dist;
       const ny = dx / dist;
-      const railOffset = 1.4; // Jarak antar rel tangga
+      const railOffset = 1.3; // Jarak antar dua tiang rel tangga
 
-      // Rel Kiri
+      // Rel Kiri Tangga
       const rail1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       rail1.setAttribute('x1', p1.x + nx * railOffset);
       rail1.setAttribute('y1', p1.y + ny * railOffset);
@@ -122,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rail1.setAttribute('class', 'ladder-rail');
       laddersGroup.appendChild(rail1);
 
-      // Rel Kanan
+      // Rel Kanan Tangga
       const rail2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       rail2.setAttribute('x1', p1.x - nx * railOffset);
       rail2.setAttribute('y1', p1.y - ny * railOffset);
@@ -132,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
       laddersGroup.appendChild(rail2);
 
       // Anak Tangga (Rungs)
-      const numRungs = Math.max(3, Math.floor(dist / 3.8));
+      const numRungs = Math.max(3, Math.floor(dist / 3.4));
       for (let i = 1; i < numRungs; i++) {
         const t = i / numRungs;
         const rx = p1.x + t * dx;
@@ -148,29 +159,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     boardSvgOverlay.appendChild(laddersGroup);
 
-    // Wadah Ular
+    // Wadah Gambar Ular
     const snakesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     snakesGroup.setAttribute('id', 'snakesGroup');
 
-    // Gambar Setiap Ular (Badan Melengkung + Kepala + Mata + Lidah)
     for (const [headTile, tailTile] of Object.entries(SNAKES)) {
-      const pHead = tileToCoord(Number(headTile));
-      const pTail = tileToCoord(Number(tailTile));
+      const pHead = getTileCenter(Number(headTile));
+      const pTail = getTileCenter(Number(tailTile));
 
       const dx = pTail.x - pHead.x;
       const dy = pTail.y - pHead.y;
       const dist = Math.hypot(dx, dy);
+      if (dist === 0) continue;
+
       const nx = -dy / dist;
       const ny = dx / dist;
-      const waveAmp = Math.min(dist * 0.22, 6.5);
+      const waveAmp = Math.min(dist * 0.22, 5.5);
 
-      // Titik kontrol kurva gelombang badan ular
+      // Titik lengkungan gelombang badan ular
       const cp1x = pHead.x + dx * 0.25 + nx * waveAmp;
       const cp1y = pHead.y + dy * 0.25 + ny * waveAmp;
       const cp2x = pHead.x + dx * 0.75 - nx * waveAmp;
       const cp2y = pHead.y + dy * 0.75 - ny * waveAmp;
 
-      // Badan Ular (Path Bezier)
+      // Badan Ular
       const snakePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       snakePath.setAttribute('d', `M ${pHead.x} ${pHead.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pTail.x} ${pTail.y}`);
       snakePath.setAttribute('class', 'snake-body');
@@ -180,46 +192,45 @@ document.addEventListener('DOMContentLoaded', () => {
       const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       head.setAttribute('cx', pHead.x);
       head.setAttribute('cy', pHead.y);
-      head.setAttribute('r', 2.2);
+      head.setAttribute('r', 2.0);
       head.setAttribute('class', 'snake-head');
       snakesGroup.appendChild(head);
 
-      // Mata Ular Kiri & Kanan
+      // Mata Ular
       const eye1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      eye1.setAttribute('cx', pHead.x - 0.7);
-      eye1.setAttribute('cy', pHead.y - 0.7);
-      eye1.setAttribute('r', 0.6);
+      eye1.setAttribute('cx', pHead.x - 0.6);
+      eye1.setAttribute('cy', pHead.y - 0.6);
+      eye1.setAttribute('r', 0.5);
       eye1.setAttribute('class', 'snake-eye');
       snakesGroup.appendChild(eye1);
 
-      const pupil1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      pup1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      pup1.setAttribute('cx', pHead.x - 0.7);
-      pup1.setAttribute('cy', pHead.y - 0.7);
-      pup1.setAttribute('r', 0.3);
+      const pup1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      pup1.setAttribute('cx', pHead.x - 0.6);
+      pup1.setAttribute('cy', pHead.y - 0.6);
+      pup1.setAttribute('r', 0.25);
       pup1.setAttribute('class', 'snake-pupil');
       snakesGroup.appendChild(pup1);
 
       const eye2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      eye2.setAttribute('cx', pHead.x + 0.7);
-      eye2.setAttribute('cy', pHead.y - 0.7);
-      eye2.setAttribute('r', 0.6);
+      eye2.setAttribute('cx', pHead.x + 0.6);
+      eye2.setAttribute('cy', pHead.y - 0.6);
+      eye2.setAttribute('r', 0.5);
       eye2.setAttribute('class', 'snake-eye');
       snakesGroup.appendChild(eye2);
 
       const pup2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      pup2.setAttribute('cx', pHead.x + 0.7);
-      pup2.setAttribute('cy', pHead.y - 0.7);
-      pup2.setAttribute('r', 0.3);
+      pup2.setAttribute('cx', pHead.x + 0.6);
+      pup2.setAttribute('cy', pHead.y - 0.6);
+      pup2.setAttribute('r', 0.25);
       pup2.setAttribute('class', 'snake-pupil');
       snakesGroup.appendChild(pup2);
 
       // Lidah Ular
       const tongue = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       tongue.setAttribute('x1', pHead.x);
-      tongue.setAttribute('y1', pHead.y - 2.2);
+      tongue.setAttribute('y1', pHead.y - 2.0);
       tongue.setAttribute('x2', pHead.x);
-      tongue.setAttribute('y2', pHead.y - 3.4);
+      tongue.setAttribute('y2', pHead.y - 3.2);
       tongue.setAttribute('class', 'snake-tongue');
       snakesGroup.appendChild(tongue);
 
@@ -227,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tail = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       tail.setAttribute('cx', pTail.x);
       tail.setAttribute('cy', pTail.y);
-      tail.setAttribute('r', 1.2);
+      tail.setAttribute('r', 1.0);
       tail.setAttribute('fill', '#b91c1c');
       snakesGroup.appendChild(tail);
     }
@@ -235,13 +246,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 3. Render Papan 8x8 (64 Kotak) dengan Penomoran Jelas & Terlihat Semua
+   * 3. Render Papan 10x10 (100 Kotak)
+   * Pola Zig-Zag:
+   * Baris 10 (atas): 100 -> 91
+   * ...
+   * Baris 1 (bawah): 1 -> 10
    */
   function initBoard() {
     if (!gameBoard) return;
     gameBoard.innerHTML = '';
 
-    // Matriks nomor 8 baris x 8 kolom dari atas (baris ke-8) ke bawah (baris ke-1)
     for (let row = BOARD_SIZE; row >= 1; row--) {
       const rowNumbers = [];
       const startNum = (row - 1) * BOARD_SIZE + 1;
@@ -251,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rowNumbers.push(num);
       }
 
-      // Baris genap urutannya zig-zag dibalik
+      // Baris genap urutan dibalik (zig-zag)
       if (row % 2 === 0) {
         rowNumbers.reverse();
       }
@@ -262,23 +276,23 @@ document.addEventListener('DOMContentLoaded', () => {
         tile.classList.add((row + tileNum) % 2 === 0 ? 'tile-even' : 'tile-odd');
         tile.dataset.tile = tileNum;
 
-        // Label Khusus Start / Finish
+        // Penanda Start & Finish
         if (tileNum === 1) tile.classList.add('tile-start');
         if (tileNum === TOTAL_TILES) tile.classList.add('tile-finish');
 
-        // Nomor Kotak (Terbaca Jelas & Terang)
+        // Nomor Kotak (Jelas & Terang)
         const numLabel = document.createElement('span');
         numLabel.classList.add('tile-num');
         if (tileNum === 1) {
           numLabel.innerHTML = `🚩 1`;
         } else if (tileNum === TOTAL_TILES) {
-          numLabel.innerHTML = `🏆 64`;
+          numLabel.innerHTML = `🏆 100`;
         } else {
           numLabel.textContent = tileNum;
         }
         tile.appendChild(numLabel);
 
-        // Badge Informasi Tangga / Ular di Kotak
+        // Badge teks informasi di dalam kotak (desktop)
         if (LADDERS[tileNum]) {
           const badge = document.createElement('span');
           badge.classList.add('tile-badge', 'badge-ladder');
@@ -291,57 +305,47 @@ document.addEventListener('DOMContentLoaded', () => {
           tile.appendChild(badge);
         }
 
-        // Wadah Bidak
-        const pawnsContainer = document.createElement('div');
-        pawnsContainer.classList.add('tile-pawns');
-        pawnsContainer.id = `pawns-${tileNum}`;
-        tile.appendChild(pawnsContainer);
-
         gameBoard.appendChild(tile);
       });
     }
 
-    // Gambar Garis Visual Tangga & Ular di SVG
-    drawSnakesAndLaddersSvg();
-
-    // Render Bidak Awal
-    renderPawns();
+    // Gambar Tangga dan Ular setelah layout selesai dirender
+    setTimeout(() => {
+      drawSnakesAndLaddersSvg();
+      renderPawns();
+    }, 50);
   }
 
   /**
-   * 4. Render Posisi Bidak Pemain & Bot pada Kotak
+   * 4. Render Posisi Bidak Pion di Lapisan Atas (Layer 3)
+   * Berada di atas SVG sehingga tidak pernah tertutupi gambar tangga/ular
    */
   function renderPawns() {
-    // Hapus bidak lama
-    document.querySelectorAll('.pawn').forEach(p => p.remove());
+    if (!userPawn || !botPawn) return;
 
-    // Pasang bidak Pemain (Biru)
-    const playerTarget = document.getElementById(`pawns-${playerPos}`);
-    if (playerTarget) {
-      const pPawn = document.createElement('div');
-      pPawn.classList.add('pawn', 'pawn-user');
-      pPawn.title = 'Bidak Anda (Biru)';
-      playerTarget.appendChild(pPawn);
+    const pCoord = getTileCenter(playerPos);
+    const bCoord = getTileCenter(botPos);
+
+    // Jika Pemain dan Bot berada di kotak yang sama, pisahkan sedikit ke kiri dan kanan
+    if (playerPos === botPos) {
+      userPawn.style.left = `${pCoord.x - 1.8}%`;
+      userPawn.style.top = `${pCoord.y}%`;
+      botPawn.style.left = `${bCoord.x + 1.8}%`;
+      botPawn.style.top = `${bCoord.y}%`;
+    } else {
+      userPawn.style.left = `${pCoord.x}%`;
+      userPawn.style.top = `${pCoord.y}%`;
+      botPawn.style.left = `${bCoord.x}%`;
+      botPawn.style.top = `${bCoord.y}%`;
     }
 
-    // Pasang bidak Bot (Merah)
-    const botTarget = document.getElementById(`pawns-${botPos}`);
-    if (botTarget) {
-      const bPawn = document.createElement('div');
-      bPawn.classList.add('pawn', 'pawn-bot');
-      bPawn.title = 'Bidak Bot (Merah)';
-      botTarget.appendChild(bPawn);
-    }
-
-    // Perbarui teks posisi pada info panel
+    // Perbarui teks informasi posisi pada panel kontrol
     if (playerPosEl) playerPosEl.textContent = `Kotak: ${playerPos}`;
     if (botPosEl) botPosEl.textContent = `Kotak: ${botPos}`;
   }
 
   /**
-   * 5. Menghasilkan Urutan Langkah Demi Langkah (Termasuk Pantulan di Kotak 64)
-   * Contoh: dari kotak 2 dapat dadu 3 -> urutan: [3, 4, 5]
-   * Contoh: dari kotak 62 dapat dadu 4 -> urutan: [63, 64, 63, 62] (memantul)
+   * 5. Menghasilkan Urutan Langkah demi Langkah (Termasuk Pantulan di Kotak 100)
    */
   function getStepSequence(startPos, dice) {
     const sequence = [];
@@ -353,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cur++;
         if (cur >= TOTAL_TILES) {
           cur = TOTAL_TILES;
-          forward = false; // mulai memantul mundur jika masih ada sisa dadu
+          forward = false; // mulai memantul mundur jika angka dadu berlebih
         }
       } else {
         cur--;
@@ -368,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   async function animatePawnStepByStep(isPlayer, startPos, dice) {
     const steps = getStepSequence(startPos, dice);
-    const pawnClass = isPlayer ? '.pawn-user' : '.pawn-bot';
+    const targetPawn = isPlayer ? userPawn : botPawn;
 
     for (let i = 0; i < steps.length; i++) {
       const currentStep = steps[i];
@@ -379,11 +383,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       renderPawns();
 
-      // Tambahkan efek hop (lompat) pada pion
-      const pawnEl = document.querySelector(pawnClass);
-      if (pawnEl) {
-        pawnEl.classList.add('hopping');
-        setTimeout(() => pawnEl && pawnEl.classList.remove('hopping'), 180);
+      // Efek lompatan pion (hop bounce)
+      if (targetPawn) {
+        targetPawn.classList.add('hopping');
+        setTimeout(() => targetPawn && targetPawn.classList.remove('hopping'), 180);
       }
 
       await delay(220); // Jeda tiap langkah 220ms
@@ -413,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 8. Giliran Pemain (Dengan Animasi Langkah demi Langkah)
+   * 8. Giliran Pemain
    */
   function handlePlayerTurn() {
     if (!isPlayerTurn || isGameOver) return;
@@ -427,43 +430,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let logMsg = `Anda mendapat angka <strong>${dice}</strong> dan tiba di kotak <strong>${targetPos}</strong>. `;
 
-      // Cek apakah mendarat di Kaki Tangga
+      // Cek Tangga (Naik)
       if (LADDERS[targetPos]) {
         const dest = LADDERS[targetPos];
         logMsg += `🎉 <strong>HORE!</strong> Anda menemukan <strong>Tangga 🪜</strong>! Memanjat naik ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
         await delay(450);
 
-        // Efek memanjat tangga
-        const pPawn = document.querySelector('.pawn-user');
-        if (pPawn) pPawn.classList.add('climbing');
-
+        if (userPawn) userPawn.classList.add('climbing');
         playerPos = dest;
         renderPawns();
         await delay(400);
+        if (userPawn) userPawn.classList.remove('climbing');
       }
-      // Cek apakah mendarat di Kepala Ular
+      // Cek Ular (Turun)
       else if (SNAKES[targetPos]) {
         const dest = SNAKES[targetPos];
         logMsg += `😱 <strong>AWAS!</strong> Anda menginjak <strong>Ular 🐍</strong>! Tergelincir turun ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
         await delay(450);
 
-        // Efek meluncur ular
-        const pPawn = document.querySelector('.pawn-user');
-        if (pPawn) pPawn.classList.add('climbing');
-
+        if (userPawn) userPawn.classList.add('climbing');
         playerPos = dest;
         renderPawns();
         await delay(400);
+        if (userPawn) userPawn.classList.remove('climbing');
       } else {
         gameStatus.innerHTML = logMsg;
       }
 
-      // Cek Kondisi Menang Pemain
+      // Cek Kondisi Menang Pemain di Kotak 100
       if (playerPos === TOTAL_TILES) {
         isGameOver = true;
-        gameStatus.innerHTML = `🏆 <strong>SELAMAT!</strong> Anda berhasil mencapai kotak 64 dan memenangkan permainan!`;
+        gameStatus.innerHTML = `🏆 <strong>SELAMAT!</strong> Anda berhasil mencapai kotak 100 dan memenangkan permainan!`;
         return;
       }
 
@@ -475,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 9. Giliran Bot Komputer (Dengan Animasi Langkah demi Langkah)
+   * 9. Giliran Bot Komputer
    */
   function handleBotTurn() {
     if (isGameOver) return;
@@ -496,12 +495,11 @@ document.addEventListener('DOMContentLoaded', () => {
         gameStatus.innerHTML = logMsg;
         await delay(450);
 
-        const bPawn = document.querySelector('.pawn-bot');
-        if (bPawn) bPawn.classList.add('climbing');
-
+        if (botPawn) botPawn.classList.add('climbing');
         botPos = dest;
         renderPawns();
         await delay(400);
+        if (botPawn) botPawn.classList.remove('climbing');
       }
       // Cek Ular untuk Bot
       else if (SNAKES[targetPos]) {
@@ -510,20 +508,19 @@ document.addEventListener('DOMContentLoaded', () => {
         gameStatus.innerHTML = logMsg;
         await delay(450);
 
-        const bPawn = document.querySelector('.pawn-bot');
-        if (bPawn) bPawn.classList.add('climbing');
-
+        if (botPawn) botPawn.classList.add('climbing');
         botPos = dest;
         renderPawns();
         await delay(400);
+        if (botPawn) botPawn.classList.remove('climbing');
       } else {
         gameStatus.innerHTML = logMsg;
       }
 
-      // Cek Kondisi Menang Bot
+      // Cek Kondisi Menang Bot di Kotak 100
       if (botPos === TOTAL_TILES) {
         isGameOver = true;
-        gameStatus.innerHTML = `🤖 <strong>Bot mencapai kotak 64 lebih dulu!</strong> Jangan menyerah, tekan "Mulai Ulang Game" untuk tanding ulang!`;
+        gameStatus.innerHTML = `🤖 <strong>Bot mencapai kotak 100 lebih dulu!</strong> Jangan menyerah, tekan "Mulai Ulang Game" untuk tanding ulang!`;
         return;
       }
 
@@ -553,6 +550,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (resetBtn) resetBtn.addEventListener('click', resetGame);
   if (quickResetBtn) quickResetBtn.addEventListener('click', resetGame);
 
-  // Inisialisasi Papan Permainan Awal & Gambar Visual Ular Tangga
+  // Resize Listener: Pastikan Gambar Tangga & Ular selalu pas jika ukuran jendela browser berubah
+  window.addEventListener('resize', () => {
+    drawSnakesAndLaddersSvg();
+    renderPawns();
+  });
+
+  // Inisialisasi Papan 10x10 Awal
   initBoard();
 });

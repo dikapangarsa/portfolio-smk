@@ -69,7 +69,7 @@
               <i class="ri-mail-send-line"></i> Hubungi Saya
             </a>
             <a href="#game" class="btn btn-outline-accent">
-              <i class="ri-gamepad-line"></i> Main Game 8x8
+              <i class="ri-gamepad-line"></i> Main Game 10x10
             </a>
           </div>
         </div>
@@ -232,25 +232,35 @@
       </div>
     </section>
 
-    <!-- ================= 5. GAME (ULAR TANGGA 8x8: PEMAIN VS BOT) ================= -->
+    <!-- ================= 5. GAME (ULAR TANGGA 10x10: PEMAIN VS BOT) ================= -->
     <section class="section game-section" id="game">
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">Game</h2>
-          <p class="section-subtitle">Uji keberuntungan Anda melawan Komputer di papan 8 x 8 (64 kotak)</p>
+          <p class="section-subtitle">Uji keberuntungan Anda melawan Komputer di papan 10 x 10 (100 kotak)</p>
         </div>
 
         <div class="game-wrapper">
-          <!-- Area Papan Permainan (Diperluas & Dilengkapi Visual Tangga & Ular) -->
+          <!-- Area Papan Permainan (Papan 10x10 Diperluas & Layering Sempurna) -->
           <div class="board-container">
             <div class="board-wrapper-rel">
+              <!-- Layer 1: Papan 100 Kotak -->
               <div class="game-board" id="gameBoard">
-                <!-- Grid 8x8 (64 kotak) akan dirender oleh js/game.js -->
+                <!-- Grid 10x10 (100 kotak) akan dirender oleh js/game.js -->
               </div>
+
+              <!-- Layer 2: Visual Grafis Tangga & Ular (Di Bawah Pion) -->
               <svg class="board-svg-overlay" id="boardSvgOverlay" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <!-- Visual Tangga & Ular dirender di sini oleh js/game.js -->
               </svg>
+
+              <!-- Layer 3: Lapisan Pion (Di Atas Tangga & Ular agar Tidak Tertutup) -->
+              <div class="pawns-overlay" id="pawnsOverlay">
+                <div class="pawn pawn-user" id="userPawn" title="Bidak Anda (Biru)"></div>
+                <div class="pawn pawn-bot" id="botPawn" title="Bidak Bot (Merah)"></div>
+              </div>
             </div>
+
             <!-- Legenda Visual Tangga & Ular -->
             <div class="board-legend">
               <div class="legend-item">
@@ -262,7 +272,7 @@
                 <span>Turun Terpeleset</span>
               </div>
               <div class="legend-item">
-                <span class="legend-badge badge-finish">🏆 Kotak 64</span>
+                <span class="legend-badge badge-finish">🏆 Kotak 100</span>
                 <span>Finish</span>
               </div>
             </div>
@@ -310,11 +320,11 @@
 
             <!-- Kartu Panduan Aturan (Collapsible) -->
             <div class="game-rules-card" id="gameRulesCard">
-              <h4 class="rules-card-title"><i class="ri-lightbulb-line"></i> Aturan Main 8x8:</h4>
+              <h4 class="rules-card-title"><i class="ri-lightbulb-line"></i> Aturan Main 10x10:</h4>
               <ul class="rules-list">
-                <li><i class="ri-arrow-up-circle-fill icon-ladder"></i> <strong>Tangga (▲):</strong> Naik langsung ke kotak atas (misal: 4 &rarr; 18).</li>
-                <li><i class="ri-arrow-down-circle-fill icon-snake"></i> <strong>Ular (▼):</strong> Tergelincir turun ke kotak bawah (misal: 28 &rarr; 10).</li>
-                <li><i class="ri-medal-fill icon-finish"></i> <strong>Pemenang:</strong> Bidak pertama yang pas di kotak <strong>64</strong> menang! Jika dadu berlebih, bidak memantul mundur.</li>
+                <li><i class="ri-arrow-up-circle-fill icon-ladder"></i> <strong>Tangga (▲):</strong> Naik langsung ke kotak atas (misal: 13 &rarr; 46).</li>
+                <li><i class="ri-arrow-down-circle-fill icon-snake"></i> <strong>Ular (▼):</strong> Tergelincir turun ke kotak bawah (misal: 54 &rarr; 31).</li>
+                <li><i class="ri-medal-fill icon-finish"></i> <strong>Pemenang:</strong> Bidak pertama yang pas di kotak <strong>100</strong> menang! Jika dadu berlebih, bidak memantul mundur.</li>
               </ul>
             </div>
           </div>

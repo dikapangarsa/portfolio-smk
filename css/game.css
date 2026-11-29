@@ -1,19 +1,19 @@
 /* ===================================================
-   GAME.CSS - Styling Fitur "Game" (Ular Tangga 8 x 8)
+   GAME.CSS - Styling Fitur "Game" (Ular Tangga 10 x 10)
    Mode: Pemain vs Komputer/Bot
    =================================================== */
 
 .game-wrapper {
   display: grid;
-  grid-template-columns: minmax(360px, 580px) 340px;
+  grid-template-columns: minmax(360px, 620px) 340px;
   gap: 36px;
   align-items: start;
-  max-width: 1040px;
+  max-width: 1080px;
   margin: 0 auto;
   justify-content: center;
 }
 
-/* ---------- Container & Papan 8x8 (Diperluas) ---------- */
+/* ---------- Container & Papan 10x10 (Diperluas) ---------- */
 .board-container {
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@
 .board-wrapper-rel {
   position: relative;
   width: 100%;
-  max-width: 580px;
+  max-width: 620px;
   aspect-ratio: 1 / 1;
   background-color: #0b111e;
   border: 3px solid #1e293b;
@@ -34,6 +34,7 @@
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
 }
 
+/* Layer 1: Papan Kotak-Kotak (Grid 10x10 = 100 Kotak) */
 .game-board {
   position: absolute;
   top: 0;
@@ -41,12 +42,12 @@
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(8, 1fr);
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
   z-index: 1;
 }
 
-/* Overlay Visual Tangga & Ular (SVG Vector) */
+/* Layer 2: Overlay Visual Tangga & Ular (SVG Vector) Berada di Bawah Pion */
 .board-svg-overlay {
   position: absolute;
   top: 0;
@@ -54,20 +55,31 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 5;
+  z-index: 3;
 }
 
-/* Kotak Sel / Tile */
+/* Layer 3: Lapisan Pion (Berada di Atas Tangga & Ular agar Tidak Tertutup) */
+.pawns-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Kotak Sel / Tile 10x10 */
 .tile {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 7px;
+  padding: 4px 5px;
   transition: background-color 0.25s ease;
-  font-size: 0.8rem;
-  z-index: 2;
+  font-size: 0.72rem;
+  z-index: 1;
   user-select: none;
 }
 
@@ -81,13 +93,13 @@
 
 /* Penanda Nomor Kotak (Jelas & Kontras Tinggi) */
 .tile-num {
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 800;
   color: #cbd5e1;
   line-height: 1;
 }
 
-/* Start (Kotak 1) & Finish (Kotak 64) */
+/* Start (Kotak 1) & Finish (Kotak 100) */
 .tile-start {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(15, 23, 42, 0.9));
   border: 1.5px solid var(--accent);
@@ -110,9 +122,9 @@
 
 /* Badge Indikator Khusus di Dalam Kotak */
 .tile-badge {
-  font-size: 0.65rem;
+  font-size: 0.55rem;
   font-weight: 700;
-  padding: 2px 4px;
+  padding: 1px 3px;
   border-radius: 4px;
   align-self: flex-end;
   display: inline-flex;
@@ -132,27 +144,18 @@
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
-/* Wadah Bidak Pemain */
-.tile-pawns {
-  display: flex;
-  gap: 5px;
-  justify-content: center;
-  align-items: center;
-  margin-top: auto;
-  min-height: 22px;
-  z-index: 15;
-  position: relative;
-}
-
-/* Bidak Pion dengan Animasi Melangkah */
+/* Bidak Pion dengan Posisi Absolut Presisi di Atas Visual Tangga & Ular */
 .pawn {
-  width: 18px;
-  height: 18px;
+  position: absolute;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 2px solid #ffffff;
+  border: 2.5px solid #ffffff;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
+  transform: translate(-50%, -50%);
+  transition: left 0.22s ease-in-out, top 0.22s ease-in-out, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 20;
 }
 
@@ -172,9 +175,9 @@
 }
 
 @keyframes pawnHop {
-  0% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.45) translateY(-10px); filter: brightness(1.3); }
-  100% { transform: scale(1) translateY(0); }
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -85%) scale(1.4); filter: brightness(1.35); }
+  100% { transform: translate(-50%, -50%) scale(1); }
 }
 
 /* Animasi Memanjat Tangga / Meluncur Ular */
@@ -183,9 +186,9 @@
 }
 
 @keyframes pawnClimb {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.6) rotate(15deg); filter: brightness(1.4); }
-  100% { transform: scale(1); }
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.6) rotate(15deg); filter: brightness(1.4); }
+  100% { transform: translate(-50%, -50%) scale(1); }
 }
 
 /* Styling Elemen Visual SVG Tangga & Ular */

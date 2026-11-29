@@ -94,33 +94,32 @@
     font-size: 3.5rem;
   }
 
-  /* Papan Ular Tangga di HP: Sangat Pas & Lega */
+  /* Papan Ular Tangga 10x10 di Layar HP: Sangat Pas & Rapi */
   .board-wrapper-rel {
-    max-width: min(95vw, 380px);
+    max-width: min(96vw, 400px);
   }
 
   .tile {
-    padding: 3px 4px;
+    padding: 2px 2px;
   }
 
   .tile-num {
-    font-size: 0.68rem;
+    font-size: 0.58rem;
   }
 
   .tile-badge {
-    font-size: 0.58rem;
-    padding: 1px 3px;
+    display: none; /* Sembunyikan badge teks di HP agar 100 kotak tetap sangat rapi dan nomor terlihat jelas */
   }
 
   .pawn {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
   }
 
   .board-legend {
-    font-size: 0.75rem;
-    gap: 10px;
-    padding: 6px 10px;
+    font-size: 0.72rem;
+    gap: 8px;
+    padding: 6px 8px;
   }
 
   .contact-box {
