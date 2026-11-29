@@ -240,7 +240,88 @@
   line-height: 1.4;
 }
 
-/* Tombol Reset */
+/* Grup Tombol Kontrol Game */
+.game-btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-rules {
+  flex: 1;
+  font-size: 0.88rem;
+  padding: 10px 12px;
+}
+
 .btn-reset {
-  width: 100%;
+  flex: 1;
+  font-size: 0.88rem;
+  padding: 10px 12px;
+}
+
+/* Kartu Panduan Aturan Game (Collapsible) */
+.game-rules-card {
+  display: none;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  animation: fadeInDown 0.3s ease forwards;
+}
+
+.game-rules-card.show {
+  display: block;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rules-card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rules-list li {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.icon-ladder {
+  color: var(--accent);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.icon-snake {
+  color: var(--danger);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.icon-finish {
+  color: #f59e0b;
+  font-size: 0.95rem;
+  flex-shrink: 0;
 }

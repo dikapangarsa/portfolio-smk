@@ -56,17 +56,20 @@
             <span class="badge-dot"></span> Siswa SMK | Rekayasa Perangkat Lunak
           </div>
           <h1 class="hero-title">
-            Halo, Saya <span class="text-highlight">[Nama Siswa]</span>
+            Halo, Saya<span class="text-highlight">[Dika]</span>
           </h1>
           <p class="hero-subtitle">
             Junior Web Developer yang bersemangat mempelajari pembuatan website modern, responsif, dan interaktif.
           </p>
           <div class="hero-cta">
-            <a href="#projects" class="btn btn-primary">
+            <a href="#projects" class="btn btn-primary btn-pulse">
               <i class="ri-folder-open-line"></i> Lihat Proyek
             </a>
             <a href="#contact" class="btn btn-secondary">
               <i class="ri-mail-send-line"></i> Hubungi Saya
+            </a>
+            <a href="#game" class="btn btn-outline-accent">
+              <i class="ri-gamepad-line"></i> Main Game 8x8
             </a>
           </div>
         </div>
@@ -99,6 +102,17 @@
               <i class="ri-checkbox-circle-fill status-icon"></i>
               <span>Terbuka untuk program Praktik Kerja Lapangan (PKL) & proyek kolaborasi.</span>
             </div>
+            <div class="about-actions">
+              <a href="#skills" class="btn btn-primary">
+                <i class="ri-code-s-slash-line"></i> Lihat Keahlian
+              </a>
+              <a href="#projects" class="btn btn-secondary">
+                <i class="ri-folder-open-line"></i> Galeri Proyek
+              </a>
+              <a href="#contact" class="btn btn-outline-accent">
+                <i class="ri-chat-smile-2-line"></i> Mari Berkolaborasi
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -112,36 +126,44 @@
           <p class="section-subtitle">Teknologi dan perangkat yang saya pelajari serta gunakan</p>
         </div>
         <div class="skills-grid">
-          <div class="skill-card">
+          <div class="skill-card" data-skill="html">
             <i class="ri-html5-fill skill-icon html-color"></i>
             <h3>HTML5</h3>
             <p>Struktur semantik & aksesibilitas standar web</p>
           </div>
-          <div class="skill-card">
+          <div class="skill-card" data-skill="css">
             <i class="ri-css3-fill skill-icon css-color"></i>
             <h3>CSS3</h3>
             <p>Flexbox, CSS Grid, animasi & responsive design</p>
           </div>
-          <div class="skill-card">
+          <div class="skill-card" data-skill="js">
             <i class="ri-javascript-fill skill-icon js-color"></i>
             <h3>JavaScript</h3>
             <p>DOM manipulation, event handling & logika game</p>
           </div>
-          <div class="skill-card">
+          <div class="skill-card" data-skill="git">
             <i class="ri-git-branch-line skill-icon git-color"></i>
             <h3>Git & GitHub</h3>
             <p>Version control & dokumentasi repositori</p>
           </div>
-          <div class="skill-card">
+          <div class="skill-card" data-skill="tool">
             <i class="ri-terminal-box-line skill-icon tool-color"></i>
             <h3>VS Code</h3>
             <p>Code editor utama dan ekstensi produktivitas</p>
           </div>
-          <div class="skill-card">
+          <div class="skill-card" data-skill="vercel">
             <i class="ri-cloud-line skill-icon vercel-color"></i>
             <h3>Vercel</h3>
             <p>Deployment dan continuous integration gratis</p>
           </div>
+        </div>
+        <div class="skills-actions">
+          <a href="#projects" class="btn btn-primary">
+            <i class="ri-rocket-line"></i> Lihat Implementasi di Proyek
+          </a>
+          <a href="#game" class="btn btn-secondary">
+            <i class="ri-gamepad-line"></i> Uji Skill Logika di Game
+          </a>
         </div>
       </div>
     </section>
@@ -196,6 +218,14 @@
             </div>
           </article>
         </div>
+        <div class="projects-actions">
+          <a href="https://github.com" target="_blank" rel="noopener" class="btn btn-secondary">
+            <i class="ri-github-fill"></i> Jelajahi Repositori GitHub
+          </a>
+          <a href="#contact" class="btn btn-primary">
+            <i class="ri-send-plane-line"></i> Mulai Proyek Bersama
+          </a>
+        </div>
       </div>
     </section>
 
@@ -245,10 +275,25 @@
               <p class="game-status-text" id="gameStatus">Tekan "Kocok Dadu" untuk memulai permainan!</p>
             </div>
 
-            <!-- Tombol Reset -->
-            <button class="btn btn-secondary btn-reset" id="resetBtn">
-              <i class="ri-restart-line"></i> Mulai Ulang Game
-            </button>
+            <!-- Tombol Aksi Tambahan Game -->
+            <div class="game-btn-group">
+              <button class="btn btn-secondary btn-rules" id="rulesToggleBtn">
+                <i class="ri-information-line"></i> Panduan & Aturan
+              </button>
+              <button class="btn btn-secondary btn-reset" id="resetBtn">
+                <i class="ri-restart-line"></i> Mulai Ulang Game
+              </button>
+            </div>
+
+            <!-- Kartu Panduan Aturan (Collapsible) -->
+            <div class="game-rules-card" id="gameRulesCard">
+              <h4 class="rules-card-title"><i class="ri-lightbulb-line"></i> Aturan Main 8x8:</h4>
+              <ul class="rules-list">
+                <li><i class="ri-arrow-up-circle-fill icon-ladder"></i> <strong>Tangga (▲):</strong> Naik langsung ke kotak atas (misal: 4 &rarr; 18).</li>
+                <li><i class="ri-arrow-down-circle-fill icon-snake"></i> <strong>Ular (▼):</strong> Tergelincir turun ke kotak bawah (misal: 28 &rarr; 10).</li>
+                <li><i class="ri-medal-fill icon-finish"></i> <strong>Pemenang:</strong> Bidak pertama yang pas di kotak <strong>64</strong> menang! Jika dadu berlebih, bidak memantul mundur.</li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -266,11 +311,14 @@
             Ingin berdiskusi mengenai proyek web, magang SMK, atau kolaborasi belajar? Silakan hubungi saya melalui saluran di bawah ini:
           </p>
 
-          <!-- Email Direct Button -->
-          <div class="contact-action">
-            <a href="mailto:emailanda@example.com" class="btn btn-primary btn-email">
+          <!-- Email Action Group (Kirim & Salin) -->
+          <div class="contact-action-group">
+            <a href="mailto:emailanda@example.com" class="btn btn-primary btn-email btn-pulse">
               <i class="ri-mail-line"></i> Kirim Pesan ke Email Saya
             </a>
+            <button class="btn btn-secondary btn-copy" id="copyEmailBtn" data-email="emailanda@example.com">
+              <i class="ri-file-copy-line" id="copyIcon"></i> <span id="copyText">Salin Alamat Email</span>
+            </button>
           </div>
 
           <!-- Social Media Links (Tanpa Nomor Telepon) -->

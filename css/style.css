@@ -122,8 +122,9 @@ button {
   color: var(--text-muted);
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons & Button Animations ---------- */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +133,51 @@ button {
   font-size: 0.95rem;
   font-weight: 600;
   border-radius: var(--radius-sm);
-  transition: var(--transition);
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Efek Shimmer Light-Sweep saat Tombol di-Hover */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -70%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  transition: all 0.65s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  left: 125%;
+  opacity: 1;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn i {
+  transition: transform 0.25s ease;
+}
+
+.btn:hover i {
+  transform: scale(1.15) translateX(2px);
 }
 
 .btn-primary {
@@ -143,19 +188,54 @@ button {
 
 .btn-primary:hover {
   background-color: var(--primary-hover);
-  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(59, 130, 246, 0.45);
 }
 
 .btn-secondary {
-  background-color: transparent;
+  background-color: rgba(30, 41, 59, 0.4);
   color: var(--text-main);
   border: 1px solid var(--border-color);
 }
 
 .btn-secondary:hover {
   background-color: var(--bg-card);
-  border-color: var(--border-light);
-  transform: translateY(-2px);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.btn-outline-accent {
+  background-color: rgba(16, 185, 129, 0.08);
+  color: var(--accent);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.btn-outline-accent:hover {
+  background-color: rgba(16, 185, 129, 0.2);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+}
+
+/* Animasi Denyut Halus (Pulse Glow) untuk Tombol Utama */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 4px 14px var(--primary-glow);
+  }
+  50% {
+    box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+  }
+}
+
+.btn-pulse {
+  animation: pulseGlow 2.4s infinite ease-in-out;
+}
+
+/* Efek Tombol Salin Email setelah Berhasil */
+.btn-copy.copied {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
 }
 
 /* ---------- Navbar Header ---------- */
@@ -330,11 +410,20 @@ button {
   margin-top: 24px;
 }
 
+.about-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
 .status-icon {
   font-size: 1.25rem;
 }
 
-/* ---------- 3. Skills Section ---------- */
+/* ---------- 3. Skills Section & Card Hover Animations ---------- */
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -342,24 +431,88 @@ button {
 }
 
 .skill-card {
+  position: relative;
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 28px;
+  padding: 32px 24px;
   text-align: center;
-  transition: var(--transition);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.35s ease,
+              border-color 0.35s ease,
+              background-color 0.35s ease;
+  overflow: hidden;
+  cursor: pointer;
+  z-index: 1;
 }
 
+/* Efek Radial Glow di Belakang Card saat Hover */
+.skill-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 50% 15%, rgba(59, 130, 246, 0.12), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.skill-card:hover::before {
+  opacity: 1;
+}
+
+/* Animasi Card Hover: Elevasi 3D & Bayangan */
 .skill-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--primary);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  transform: translateY(-8px) scale(1.02);
+  background-color: var(--bg-card-hover);
 }
 
+/* Animasi Ikon: Membesar, Miring Lucu & Bercahaya */
 .skill-icon {
-  font-size: 2.8rem;
-  margin-bottom: 14px;
+  font-size: 3rem;
+  margin-bottom: 16px;
   display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+}
+
+.skill-card:hover .skill-icon {
+  transform: scale(1.22) rotate(6deg);
+  filter: drop-shadow(0 6px 14px currentColor);
+}
+
+/* Custom Border Glow & Shadow untuk Setiap Keahlian */
+.skill-card[data-skill="html"]:hover {
+  border-color: #e34f26;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(227, 79, 38, 0.3);
+}
+
+.skill-card[data-skill="css"]:hover {
+  border-color: #1572b6;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(21, 114, 182, 0.3);
+}
+
+.skill-card[data-skill="js"]:hover {
+  border-color: #f7df1e;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(247, 223, 30, 0.3);
+}
+
+.skill-card[data-skill="git"]:hover {
+  border-color: #f05032;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(240, 80, 50, 0.3);
+}
+
+.skill-card[data-skill="tool"]:hover {
+  border-color: #007acc;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 122, 204, 0.3);
+}
+
+.skill-card[data-skill="vercel"]:hover {
+  border-color: #ffffff;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(255, 255, 255, 0.25);
 }
 
 .html-color { color: #e34f26; }
@@ -370,13 +523,26 @@ button {
 .vercel-color { color: #ffffff; }
 
 .skill-card h3 {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   margin-bottom: 8px;
+  transition: color 0.3s ease;
+}
+
+.skill-card:hover h3 {
+  color: var(--text-main);
 }
 
 .skill-card p {
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.skills-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 40px;
 }
 
 /* ---------- 4. Projects Section ---------- */
@@ -477,6 +643,14 @@ button {
   text-decoration: none;
 }
 
+.projects-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+}
+
 /* ---------- 6. Contact Section (No Phone) ---------- */
 .contact-box {
   background-color: var(--bg-card);
@@ -494,7 +668,12 @@ button {
   margin-bottom: 30px;
 }
 
-.contact-action {
+.contact-action-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 32px;
 }
 

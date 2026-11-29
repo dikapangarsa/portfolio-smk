@@ -66,4 +66,45 @@ document.addEventListener('DOMContentLoaded', () => {
   if (currentYearEl) {
     currentYearEl.textContent = new Date().getFullYear();
   }
+
+  // 4. Tombol Interaktif "Salin Alamat Email" dengan Efek Feedback
+  const copyEmailBtn = document.getElementById('copyEmailBtn');
+  const copyText = document.getElementById('copyText');
+  const copyIcon = document.getElementById('copyIcon');
+
+  if (copyEmailBtn && copyText && copyIcon) {
+    copyEmailBtn.addEventListener('click', async () => {
+      const email = copyEmailBtn.getAttribute('data-email') || 'emailanda@example.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        copyEmailBtn.classList.add('copied');
+        copyText.textContent = 'Tersalin ke Clipboard! ✓';
+        copyIcon.className = 'ri-check-line';
+
+        setTimeout(() => {
+          copyEmailBtn.classList.remove('copied');
+          copyText.textContent = 'Salin Alamat Email';
+          copyIcon.className = 'ri-file-copy-line';
+        }, 2500);
+      } catch (err) {
+        // Fallback jika browser membatasi akses clipboard
+        prompt('Silakan salin alamat email berikut:', email);
+      }
+    });
+  }
+
+  // 5. Toggle Tampilkan / Sembunyikan Panduan Aturan Game
+  const rulesToggleBtn = document.getElementById('rulesToggleBtn');
+  const gameRulesCard = document.getElementById('gameRulesCard');
+
+  if (rulesToggleBtn && gameRulesCard) {
+    rulesToggleBtn.addEventListener('click', () => {
+      const isVisible = gameRulesCard.classList.toggle('show');
+      if (isVisible) {
+        rulesToggleBtn.innerHTML = '<i class="ri-close-circle-line"></i> Tutup Panduan';
+      } else {
+        rulesToggleBtn.innerHTML = '<i class="ri-information-line"></i> Panduan & Aturan';
+      }
+    });
+  }
 });

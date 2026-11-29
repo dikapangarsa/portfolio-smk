@@ -128,4 +128,20 @@
   .hero-cta .btn {
     width: 100%;
   }
+
+  /* Penyesuaian Tombol Aksi di Layar HP */
+  .about-actions,
+  .skills-actions,
+  .projects-actions,
+  .contact-action-group {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .about-actions .btn,
+  .skills-actions .btn,
+  .projects-actions .btn,
+  .contact-action-group .btn {
+    width: 100%;
+  }
 }
