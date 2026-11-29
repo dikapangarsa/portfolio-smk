@@ -47,6 +47,40 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPlayerTurn = true;
   let isGameOver = false;
 
+  /**
+   * Cancellation Token — Sistem Pembatalan Animasi Instan saat Reset
+   * Cara kerja:
+   *   - Setiap sesi permainan memiliki satu token (objek { cancelled: false }).
+   *   - Semua fungsi animasi menerima token ini sebagai parameter.
+   *   - Sebelum setiap langkah animasi, kode mengecek token.cancelled.
+   *   - Saat resetGame() dipanggil, token lama di-cancel (cancelled = true)
+   *     sehingga semua loop animasi yang sedang berjalan langsung berhenti,
+   *     lalu token baru dibuat untuk sesi berikutnya.
+   */
+  let activeToken = { cancelled: false };
+
+  function cancelAllAnimations() {
+    activeToken.cancelled = true; // Batalkan token aktif → semua animasi lama berhenti
+    activeToken = { cancelled: false }; // Buat token segar untuk sesi berikutnya
+  }
+
+  // Helper jeda yang sadar token: akan resolve sebelum waktunya jika token dibatalkan
+  function delayOrCancel(ms, token) {
+    return new Promise(resolve => {
+      const timer = setTimeout(resolve, ms);
+      // Polling setiap 16ms (satu frame) untuk cek pembatalan
+      const check = setInterval(() => {
+        if (token.cancelled) {
+          clearTimeout(timer);
+          clearInterval(check);
+          resolve(); // resolve segera agar await tidak menggantung
+        }
+      }, 16);
+      // Bersihkan interval saat timer selesai normal
+      setTimeout(() => clearInterval(check), ms + 20);
+    });
+  }
+
   // Penyimpanan data kurva ular (untuk animasi terpeleset mengikuti badan ular)
   // Key: headTile, Value: { cp1x, cp1y, cp2x, cp2y, pHead, pTail }
   const SNAKE_CURVE_DATA = {};
@@ -408,12 +442,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /**
    * 6. Animasi Pion Melangkah Kotak demi Kotak
+   * Token digunakan agar loop bisa dibatalkan seketika saat reset dipencet
    */
-  async function animatePawnStepByStep(isPlayer, startPos, dice) {
+  async function animatePawnStepByStep(isPlayer, startPos, dice, token) {
     const steps = getStepSequence(startPos, dice);
     const targetPawn = isPlayer ? userPawn : botPawn;
 
     for (let i = 0; i < steps.length; i++) {
+      if (token.cancelled) break; // ← berhenti segera jika reset dipencet
+
       const currentStep = steps[i];
       if (isPlayer) {
         playerPos = currentStep;
@@ -428,10 +465,10 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => targetPawn && targetPawn.classList.remove('hopping'), 180);
       }
 
-      await delay(220); // Jeda tiap langkah 220ms
+      await delayOrCancel(220, token); // Jeda tiap langkah — bisa dibatalkan
     }
 
-    return steps[steps.length - 1];
+    return token.cancelled ? (isPlayer ? playerPos : botPos) : steps[steps.length - 1];
   }
 
   /**
@@ -450,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
    * 7. Animasi Pion MELOMPAT di Sepanjang Anak Tangga (Rung per Rung)
    * Pion bergerak naik dari kotak bawah ke kotak atas, melompat di tiap anak tangga
    */
-  async function animateLadderClimb(pawnEl, startTile) {
+  async function animateLadderClimb(pawnEl, startTile, token) {
     if (!pawnEl) return;
 
     const data = LADDER_RAIL_DATA[startTile];
@@ -466,9 +503,10 @@ document.addEventListener('DOMContentLoaded', () => {
     pawnEl.classList.add('ladder-climbing');
 
     // Lompat dari titik awal (p1) sampai titik akhir (p2), rung per rung
-    // Mulai dari rung pertama (i=0 = p1 sendiri) sampai terakhir (p2)
-    const totalSteps = numRungs + 1; // +1 agar langkah terakhir mencapai p2 persis
+    const totalSteps = numRungs + 1;
     for (let i = 0; i <= totalSteps; i++) {
+      if (token.cancelled) break; // ← berhenti segera jika reset dipencet
+
       const t = i / totalSteps;
       const curX = p1.x + t * dx;
       const curY = p1.y + t * dy;
@@ -478,29 +516,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Efek hop di tiap anak tangga
       pawnEl.classList.remove('ladder-hop');
-      // Trigger reflow agar animasi bisa ulang
-      void pawnEl.offsetWidth;
+      void pawnEl.offsetWidth; // trigger reflow
       pawnEl.classList.add('ladder-hop');
 
-      await delay(130); // 130ms per anak tangga
+      await delayOrCancel(130, token); // 130ms per anak tangga — bisa dibatalkan
     }
 
-    // Pastikan pion tepat di posisi akhir tangga (p2)
-    pawnEl.style.left = `${p2.x}%`;
-    pawnEl.style.top = `${p2.y}%`;
+    // Pastikan pion tepat di posisi akhir tangga jika tidak dibatalkan
+    if (!token.cancelled) {
+      pawnEl.style.left = `${p2.x}%`;
+      pawnEl.style.top = `${p2.y}%`;
+    }
 
     // Bersihkan class animasi
     pawnEl.classList.remove('ladder-climbing', 'ladder-hop');
     if (ladderGroupEl) ladderGroupEl.classList.remove('ladder-active');
 
-    await delay(200);
+    if (!token.cancelled) await delayOrCancel(200, token);
   }
 
   /**
    * 8. Animasi Pion TERPELESET Meliuk di Sepanjang Badan Ular (Bezier Curve)
    * Pion bergerak meliuk mengikuti lekukan badan ular dari kepala ke ekor
    */
-  async function animateSnakeSlide(pawnEl, headTile) {
+  async function animateSnakeSlide(pawnEl, headTile, token) {
     if (!pawnEl) return;
 
     const data = SNAKE_CURVE_DATA[headTile];
@@ -518,24 +557,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sampel 16 titik di sepanjang kurva bezier badan ular
     const NUM_STEPS = 16;
     for (let i = 0; i <= NUM_STEPS; i++) {
+      if (token.cancelled) break; // ← berhenti segera jika reset dipencet
+
       const t = i / NUM_STEPS;
       const pt = getCubicBezierPoint(pHead, cp1, cp2, pTail, t);
 
       pawnEl.style.left = `${pt.x}%`;
       pawnEl.style.top = `${pt.y}%`;
 
-      await delay(50); // 50ms per titik kurva (terasa meliuk cepat tapi terlihat)
+      await delayOrCancel(50, token); // 50ms per titik kurva — bisa dibatalkan
     }
 
-    // Pastikan pion tepat di posisi ekor ular
-    pawnEl.style.left = `${pTail.x}%`;
-    pawnEl.style.top = `${pTail.y}%`;
+    // Pastikan pion tepat di posisi ekor ular jika tidak dibatalkan
+    if (!token.cancelled) {
+      pawnEl.style.left = `${pTail.x}%`;
+      pawnEl.style.top = `${pTail.y}%`;
+    }
 
     // Bersihkan class animasi
     pawnEl.classList.remove('snake-slipping');
     if (snakeGroupEl) snakeGroupEl.classList.remove('snake-active');
 
-    await delay(200);
+    if (!token.cancelled) await delayOrCancel(200, token);
   }
 
   /**
@@ -560,16 +603,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /**
    * 10. Giliran Pemain
+   * Token di-snapshot di awal giliran agar setiap await memegang token yang sama
    */
   function handlePlayerTurn() {
     if (!isPlayerTurn || isGameOver) return;
     diceBtn.disabled = true;
 
+    // Ambil snapshot token aktif untuk seluruh giliran ini
+    const token = activeToken;
+
     rollDiceAnimation(async (dice) => {
+      if (token.cancelled) return; // Sudah di-reset sebelum animasi mulai
+
       gameStatus.innerHTML = `🎲 Anda melempar dadu dan mendapat angka <strong>${dice}</strong>! Pion melangkah...`;
 
       const initialPos = playerPos;
-      const targetPos = await animatePawnStepByStep(true, initialPos, dice);
+      const targetPos = await animatePawnStepByStep(true, initialPos, dice, token);
+
+      if (token.cancelled) return; // Reset dipencet di tengah jalan melangkah
 
       let logMsg = `Anda mendapat angka <strong>${dice}</strong> dan tiba di kotak <strong>${targetPos}</strong>. `;
 
@@ -578,10 +629,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const dest = LADDERS[targetPos];
         logMsg += `🎉 <strong>HORE!</strong> Anda menemukan <strong>Tangga 🪜</strong>! Pion melompat-lompat naik ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(300);
+        await delayOrCancel(300, token);
+        if (token.cancelled) return;
 
-        // Jalankan animasi memanjat rung per rung, lalu update posisi state di akhir
-        await animateLadderClimb(userPawn, targetPos);
+        await animateLadderClimb(userPawn, targetPos, token);
+        if (token.cancelled) return;
+
         playerPos = dest;
         renderPawns();
       }
@@ -590,15 +643,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const dest = SNAKES[targetPos];
         logMsg += `😱 <strong>AWAS!</strong> Anda menginjak <strong>Ular 🐍</strong>! Pion terpeleset meliuk turun ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(300);
+        await delayOrCancel(300, token);
+        if (token.cancelled) return;
 
-        // Jalankan animasi terpeleset mengikuti lekukan badan ular, lalu update posisi state di akhir
-        await animateSnakeSlide(userPawn, targetPos);
+        await animateSnakeSlide(userPawn, targetPos, token);
+        if (token.cancelled) return;
+
         playerPos = dest;
         renderPawns();
       } else {
         gameStatus.innerHTML = logMsg;
       }
+
+      if (token.cancelled) return;
 
       // Cek Kondisi Menang Pemain di Kotak 100
       if (playerPos === TOTAL_TILES) {
@@ -610,7 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Alihkan Giliran ke Bot Komputer
       isPlayerTurn = false;
       gameStatus.innerHTML += `<br><em>🤖 Giliran Bot (Komputer) dalam 1 detik...</em>`;
-      setTimeout(handleBotTurn, 1000);
+      setTimeout(() => { if (!token.cancelled) handleBotTurn(); }, 1000);
     });
   }
 
@@ -621,11 +678,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isGameOver) return;
     gameStatus.innerHTML = `🤖 Bot (Komputer) sedang mengocok dadu...`;
 
+    // Ambil snapshot token aktif untuk seluruh giliran ini
+    const token = activeToken;
+
     rollDiceAnimation(async (dice) => {
+      if (token.cancelled) return;
+
       gameStatus.innerHTML = `🤖 Bot melempar dadu dan mendapat angka <strong>${dice}</strong>! Pion Bot melangkah...`;
 
       const initialPos = botPos;
-      const targetPos = await animatePawnStepByStep(false, initialPos, dice);
+      const targetPos = await animatePawnStepByStep(false, initialPos, dice, token);
+
+      if (token.cancelled) return;
 
       let logMsg = `Bot mendapat angka <strong>${dice}</strong> dan tiba di kotak <strong>${targetPos}</strong>. `;
 
@@ -634,9 +698,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const dest = LADDERS[targetPos];
         logMsg += `🚀 Bot menemukan <strong>Tangga 🪜</strong>! Pion Bot melompat-lompat naik ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(300);
+        await delayOrCancel(300, token);
+        if (token.cancelled) return;
 
-        await animateLadderClimb(botPawn, targetPos);
+        await animateLadderClimb(botPawn, targetPos, token);
+        if (token.cancelled) return;
+
         botPos = dest;
         renderPawns();
       }
@@ -645,14 +712,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const dest = SNAKES[targetPos];
         logMsg += `🐍 Bot menginjak <strong>Ular 🐍</strong>! Pion Bot terpeleset meliuk turun ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(300);
+        await delayOrCancel(300, token);
+        if (token.cancelled) return;
 
-        await animateSnakeSlide(botPawn, targetPos);
+        await animateSnakeSlide(botPawn, targetPos, token);
+        if (token.cancelled) return;
+
         botPos = dest;
         renderPawns();
       } else {
         gameStatus.innerHTML = logMsg;
       }
+
+      if (token.cancelled) return;
 
       // Cek Kondisi Menang Bot di Kotak 100
       if (botPos === TOTAL_TILES) {
@@ -669,16 +741,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 12. Mulai Ulang Permainan
+   * 12. Mulai Ulang Permainan — Hentikan SEMUA animasi yang sedang berjalan seketika
    */
   function resetGame() {
+    // 1. Batalkan semua animasi aktif (token lama di-cancel, token baru dibuat)
+    cancelAllAnimations();
+
+    // 2. Reset state permainan
     playerPos = 1;
     botPos = 1;
     isPlayerTurn = true;
     isGameOver = false;
+
+    // 3. Bersihkan class animasi yang mungkin masih menempel di pion
+    [userPawn, botPawn].forEach(p => {
+      if (!p) return;
+      p.classList.remove('hopping', 'ladder-climbing', 'ladder-hop', 'snake-slipping', 'climbing');
+    });
+
+    // 4. Bersihkan highlight tangga & ular yang mungkin masih menyala
+    boardSvgOverlay.querySelectorAll('.ladder-active').forEach(el => el.classList.remove('ladder-active'));
+    boardSvgOverlay.querySelectorAll('.snake-active').forEach(el => el.classList.remove('snake-active'));
+
+    // 5. Reset tampilan
     diceBtn.disabled = false;
     diceDisplay.textContent = '⚀';
     gameStatus.textContent = 'Permainan di-reset. Tekan "Kocok Dadu" untuk memulai!';
+
+    // 6. Pindahkan pion ke posisi awal
     renderPawns();
   }
 
