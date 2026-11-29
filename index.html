@@ -241,10 +241,30 @@
         </div>
 
         <div class="game-wrapper">
-          <!-- Area Papan Permainan -->
+          <!-- Area Papan Permainan (Diperluas & Dilengkapi Visual Tangga & Ular) -->
           <div class="board-container">
-            <div class="game-board" id="gameBoard">
-              <!-- Grid 8x8 (64 kotak) akan dirender oleh js/game.js -->
+            <div class="board-wrapper-rel">
+              <div class="game-board" id="gameBoard">
+                <!-- Grid 8x8 (64 kotak) akan dirender oleh js/game.js -->
+              </div>
+              <svg class="board-svg-overlay" id="boardSvgOverlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <!-- Visual Tangga & Ular dirender di sini oleh js/game.js -->
+              </svg>
+            </div>
+            <!-- Legenda Visual Tangga & Ular -->
+            <div class="board-legend">
+              <div class="legend-item">
+                <span class="legend-badge badge-ladder">🪜 Tangga</span>
+                <span>Naik Cepat</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-badge badge-snake">🐍 Ular</span>
+                <span>Turun Terpeleset</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-badge badge-finish">🏆 Kotak 64</span>
+                <span>Finish</span>
+              </div>
             </div>
           </div>
 

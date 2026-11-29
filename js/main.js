@@ -108,15 +108,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Tombol Mulai Ronde Baru Cepat di Bagian Bawah Game
-  const quickResetBtn = document.getElementById('quickResetBtn');
-  if (quickResetBtn) {
-    quickResetBtn.addEventListener('click', () => {
-      const resetBtn = document.getElementById('resetBtn');
-      if (resetBtn) resetBtn.click();
-    });
-  }
-
   // ===================================================
   // 6. ANIMASI GSAP + SCROLLTRIGGER (Scroll Entrance Aman)
   // Menggunakan clearProps: 'all' agar SELURUH tombol & kartu

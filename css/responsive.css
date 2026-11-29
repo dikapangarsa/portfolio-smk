@@ -95,25 +95,32 @@
   }
 
   /* Papan Ular Tangga di HP: Sangat Pas & Lega */
-  .game-board {
-    max-width: min(92vw, 360px);
+  .board-wrapper-rel {
+    max-width: min(95vw, 380px);
   }
 
   .tile {
-    padding: 2px;
+    padding: 3px 4px;
   }
 
   .tile-num {
-    font-size: 0.62rem;
+    font-size: 0.68rem;
   }
 
   .tile-badge {
-    font-size: 0.55rem;
+    font-size: 0.58rem;
+    padding: 1px 3px;
   }
 
   .pawn {
-    width: 11px;
-    height: 11px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .board-legend {
+    font-size: 0.75rem;
+    gap: 10px;
+    padding: 6px 10px;
   }
 
   .contact-box {

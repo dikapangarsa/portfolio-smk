@@ -5,125 +5,261 @@
 
 .game-wrapper {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(360px, 580px) 340px;
   gap: 36px;
   align-items: start;
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-}
-
-/* ---------- Container & Papan 8x8 ---------- */
-.board-container {
-  display: flex;
   justify-content: center;
 }
 
-.game-board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  grid-template-rows: repeat(8, 1fr);
+/* ---------- Container & Papan 8x8 (Diperluas) ---------- */
+.board-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
   width: 100%;
-  max-width: 440px;
+}
+
+.board-wrapper-rel {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
   aspect-ratio: 1 / 1;
-  background-color: #0d1322;
+  background-color: #0b111e;
   border: 3px solid #1e293b;
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+}
+
+.game-board {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  z-index: 1;
+}
+
+/* Overlay Visual Tangga & Ular (SVG Vector) */
+.board-svg-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
 }
 
 /* Kotak Sel / Tile */
 .tile {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 4px;
-  transition: var(--transition);
-  font-size: 0.75rem;
+  padding: 6px 7px;
+  transition: background-color 0.25s ease;
+  font-size: 0.8rem;
+  z-index: 2;
+  user-select: none;
 }
 
 .tile-even {
-  background-color: rgba(30, 41, 59, 0.4);
+  background-color: rgba(30, 41, 59, 0.55);
 }
 
 .tile-odd {
-  background-color: rgba(15, 23, 42, 0.6);
+  background-color: rgba(15, 23, 42, 0.85);
 }
 
-/* Penanda Nomor Kotak */
+/* Penanda Nomor Kotak (Jelas & Kontras Tinggi) */
 .tile-num {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  line-height: 1;
 }
 
-/* Start & Finish Highlight */
+/* Start (Kotak 1) & Finish (Kotak 64) */
 .tile-start {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), transparent);
-  border: 1px solid var(--accent);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(15, 23, 42, 0.9));
+  border: 1.5px solid var(--accent);
 }
 
 .tile-start .tile-num {
-  color: var(--accent);
+  color: #34d399;
+  font-weight: 800;
 }
 
 .tile-finish {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), transparent);
-  border: 1px solid #f59e0b;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(15, 23, 42, 0.9));
+  border: 1.5px solid #f59e0b;
 }
 
 .tile-finish .tile-num {
-  color: #f59e0b;
+  color: #fbbf24;
+  font-weight: 800;
 }
 
-/* Indikator Ular & Tangga */
+/* Badge Indikator Khusus di Dalam Kotak */
 .tile-badge {
   font-size: 0.65rem;
-  font-weight: 600;
-  padding: 1px 3px;
+  font-weight: 700;
+  padding: 2px 4px;
   border-radius: 4px;
   align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .badge-ladder {
-  background-color: rgba(16, 185, 129, 0.2);
-  color: var(--accent);
+  background-color: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
 }
 
 .badge-snake {
-  background-color: rgba(239, 68, 68, 0.2);
-  color: var(--danger);
+  background-color: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
 /* Wadah Bidak Pemain */
 .tile-pawns {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   justify-content: center;
   align-items: center;
   margin-top: auto;
-  min-height: 18px;
+  min-height: 22px;
+  z-index: 15;
+  position: relative;
 }
 
+/* Bidak Pion dengan Animasi Melangkah */
 .pawn {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  z-index: 20;
 }
 
 .pawn-user {
   background-color: var(--user-color);
-  box-shadow: 0 0 8px var(--user-color);
+  box-shadow: 0 0 12px var(--user-color);
 }
 
 .pawn-bot {
   background-color: var(--bot-color);
-  box-shadow: 0 0 8px var(--bot-color);
+  box-shadow: 0 0 12px var(--bot-color);
+}
+
+/* Animasi Melangkah Kotak demi Kotak (Hop) */
+.pawn.hopping {
+  animation: pawnHop 0.22s ease-in-out;
+}
+
+@keyframes pawnHop {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.45) translateY(-10px); filter: brightness(1.3); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Animasi Memanjat Tangga / Meluncur Ular */
+.pawn.climbing {
+  animation: pawnClimb 0.6s ease-in-out;
+}
+
+@keyframes pawnClimb {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.6) rotate(15deg); filter: brightness(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* Styling Elemen Visual SVG Tangga & Ular */
+.ladder-rail {
+  stroke: #10b981;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.5));
+}
+
+.ladder-rung {
+  stroke: #34d399;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.snake-body {
+  stroke: url(#snakeGrad);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.6));
+}
+
+.snake-head {
+  fill: #ef4444;
+  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.8));
+}
+
+.snake-eye {
+  fill: #ffffff;
+}
+
+.snake-pupil {
+  fill: #000000;
+}
+
+.snake-tongue {
+  stroke: #f87171;
+  stroke-width: 0.7;
+  stroke-linecap: round;
+}
+
+/* Legenda Papan Permainan */
+.board-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-finish {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
 }
 
 /* ---------- Panel Kontrol & Skor ---------- */
