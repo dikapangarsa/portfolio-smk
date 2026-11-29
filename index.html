@@ -192,8 +192,8 @@
                 Website profil interaktif dengan fitur mini game 8x8 dan layout responsif untuk berbagai ukuran layar.
               </p>
               <div class="project-links">
-                <a href="#home" class="btn-link"><i class="ri-eye-line"></i> Demo</a>
-                <a href="https://github.com" target="_blank" rel="noopener" class="btn-link"><i class="ri-github-line"></i> Kode</a>
+                <a href="#home" class="btn btn-sm btn-primary"><i class="ri-eye-line"></i> Live Demo</a>
+                <a href="https://github.com" target="_blank" rel="noopener" class="btn btn-sm btn-secondary"><i class="ri-github-line"></i> Kode GitHub</a>
               </div>
             </div>
           </article>
@@ -213,7 +213,7 @@
                 Aplikasi tugas praktik sekolah untuk mendemonstrasikan algoritma dan manipulasi tampilan.
               </p>
               <div class="project-links">
-                <a href="#" class="btn-link disabled"><i class="ri-time-line"></i> Segera Hadir</a>
+                <button class="btn btn-sm btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;"><i class="ri-time-line"></i> Segera Hadir</button>
               </div>
             </div>
           </article>
@@ -224,6 +224,9 @@
           </a>
           <a href="#contact" class="btn btn-primary">
             <i class="ri-send-plane-line"></i> Mulai Proyek Bersama
+          </a>
+          <a href="#game" class="btn btn-outline-accent">
+            <i class="ri-gamepad-line"></i> Coba Game Ular Tangga
           </a>
         </div>
       </div>
@@ -264,7 +267,7 @@
             <!-- Tampilan Dadu & Tombol Lempar -->
             <div class="dice-box">
               <div class="dice-display" id="diceDisplay">⚀</div>
-              <button class="btn btn-primary btn-dice" id="diceBtn">
+              <button class="btn btn-primary btn-dice btn-pulse" id="diceBtn">
                 <i class="ri-dice-line"></i> Kocok Dadu
               </button>
             </div>
@@ -295,6 +298,19 @@
               </ul>
             </div>
           </div>
+        </div>
+
+        <!-- Tombol Aksi Bawah Section Game -->
+        <div class="game-actions">
+          <a href="#projects" class="btn btn-secondary">
+            <i class="ri-folder-open-line"></i> Kembali ke Galeri Proyek
+          </a>
+          <a href="#contact" class="btn btn-primary">
+            <i class="ri-mail-send-line"></i> Kontak & Kolaborasi
+          </a>
+          <button class="btn btn-outline-accent" id="quickResetBtn">
+            <i class="ri-refresh-line"></i> Mulai Ronde Baru
+          </button>
         </div>
       </div>
     </section>
@@ -334,6 +350,13 @@
             <a href="https://instagram.com" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
               <i class="ri-instagram-fill"></i>
               <span>Instagram</span>
+            </a>
+          </div>
+
+          <!-- Tombol Kembali ke Atas -->
+          <div class="contact-footer-actions" style="margin-top: 28px;">
+            <a href="#home" class="btn btn-secondary btn-sm">
+              <i class="ri-arrow-up-line"></i> Kembali ke Atas
             </a>
           </div>
         </div>

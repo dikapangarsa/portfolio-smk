@@ -108,10 +108,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Tombol Mulai Ronde Baru Cepat di Bagian Bawah Game
+  const quickResetBtn = document.getElementById('quickResetBtn');
+  if (quickResetBtn) {
+    quickResetBtn.addEventListener('click', () => {
+      const resetBtn = document.getElementById('resetBtn');
+      if (resetBtn) resetBtn.click();
+    });
+  }
+
   // ===================================================
-  // 6. ANIMASI GSAP + SCROLLTRIGGER (Hanya Scroll Entrance)
-  // Penting: clearProps: 'transform' digunakan di setiap animasi
-  // agar TIDAK mengganggu animasi CSS card hover dan button hover
+  // 6. ANIMASI GSAP + SCROLLTRIGGER (Scroll Entrance Aman)
+  // Menggunakan clearProps: 'all' agar SELURUH tombol & kartu
+  // selalu tampil 100% dan tidak pernah tersembunyi/hilang
   // ===================================================
   const initGSAPAnimations = () => {
     // Pastikan library GSAP & ScrollTrigger ter-load dengan baik
@@ -125,24 +134,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const heroTL = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
     heroTL
-      .from('#navbar', { y: -50, opacity: 0, duration: 0.7, clearProps: 'transform' })
-      .from('.badge-status', { y: 20, opacity: 0, duration: 0.5, clearProps: 'transform' }, '-=0.3')
-      .from('.hero-title', { y: 30, opacity: 0, duration: 0.7, clearProps: 'transform' }, '-=0.3')
-      .from('.hero-subtitle', { y: 20, opacity: 0, duration: 0.6, clearProps: 'transform' }, '-=0.4')
+      .from('#navbar', { y: -50, opacity: 0, duration: 0.7, clearProps: 'all' })
+      .from('.badge-status', { y: 20, opacity: 0, duration: 0.5, clearProps: 'all' }, '-=0.3')
+      .from('.hero-title', { y: 30, opacity: 0, duration: 0.7, clearProps: 'all' }, '-=0.3')
+      .from('.hero-subtitle', { y: 20, opacity: 0, duration: 0.6, clearProps: 'all' }, '-=0.4')
       .from('.hero-cta .btn', {
         y: 20,
         opacity: 0,
         stagger: 0.1,
         duration: 0.5,
         ease: 'back.out(1.5)',
-        clearProps: 'transform'
+        clearProps: 'all'
       }, '-=0.3')
       .from('.avatar-card', {
         scale: 0.85,
         opacity: 0,
         duration: 0.8,
         ease: 'back.out(1.4)',
-        clearProps: 'transform'
+        clearProps: 'all'
       }, '-=0.5');
 
     // --- B. ScrollTrigger untuk Judul Setiap Section ---
@@ -150,35 +159,34 @@ document.addEventListener('DOMContentLoaded', () => {
       gsap.from(header, {
         scrollTrigger: {
           trigger: header,
-          start: 'top 85%',
+          start: 'top 90%',
           toggleActions: 'play none none none'
         },
         y: 30,
         opacity: 0,
         duration: 0.7,
         ease: 'power3.out',
-        clearProps: 'transform'
+        clearProps: 'all'
       });
     });
 
     // --- C. ScrollTrigger: About Section ---
     gsap.from('.about-card', {
       scrollTrigger: {
-        trigger: '.about-card',
+        trigger: '.about-section',
         start: 'top 85%'
       },
       y: 40,
       opacity: 0,
       duration: 0.8,
       ease: 'power3.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
-    // --- D. ScrollTrigger: Skills Grid Stagger ---
-    // clearProps: 'transform' memastikan hover CSS murni (.skill-card:hover) bekerja 100%
+    // --- D. ScrollTrigger: Skills Grid & Tombol Aksi ---
     gsap.from('.skill-card', {
       scrollTrigger: {
-        trigger: '.skills-grid',
+        trigger: '.skills-section',
         start: 'top 85%'
       },
       y: 45,
@@ -186,26 +194,26 @@ document.addEventListener('DOMContentLoaded', () => {
       stagger: 0.1,
       duration: 0.65,
       ease: 'power2.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
     gsap.from('.skills-actions .btn', {
       scrollTrigger: {
-        trigger: '.skills-actions',
-        start: 'top 90%'
+        trigger: '.skills-section',
+        start: 'top 75%'
       },
       y: 20,
       opacity: 0,
       stagger: 0.1,
       duration: 0.5,
       ease: 'power2.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
-    // --- E. ScrollTrigger: Projects Grid Stagger ---
+    // --- E. ScrollTrigger: Projects Section (Kartu & Tombol Aksi) ---
     gsap.from('.project-card', {
       scrollTrigger: {
-        trigger: '.projects-grid',
+        trigger: '.projects-section',
         start: 'top 85%'
       },
       y: 45,
@@ -213,90 +221,106 @@ document.addEventListener('DOMContentLoaded', () => {
       stagger: 0.12,
       duration: 0.7,
       ease: 'power2.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
     gsap.from('.projects-actions .btn', {
       scrollTrigger: {
-        trigger: '.projects-actions',
-        start: 'top 90%'
+        trigger: '.projects-section',
+        start: 'top 75%'
       },
       y: 20,
       opacity: 0,
       stagger: 0.1,
       duration: 0.5,
       ease: 'power2.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
-    // --- F. ScrollTrigger: Game Section (Papan & Kontrol) ---
+    // --- F. ScrollTrigger: Game Section (Papan, Kontrol & Tombol Aksi) ---
     gsap.from('.board-container', {
       scrollTrigger: {
         trigger: '#game',
-        start: 'top 80%'
+        start: 'top 85%'
       },
       scale: 0.94,
       opacity: 0,
       duration: 0.7,
       ease: 'power3.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
     gsap.from('.tile', {
       scrollTrigger: {
-        trigger: '#gameBoard',
+        trigger: '#game',
         start: 'top 85%'
       },
-      scale: 0.5,
+      scale: 0.6,
       opacity: 0,
       stagger: {
         grid: [8, 8],
         from: 'center',
-        amount: 0.4
+        amount: 0.35
       },
-      duration: 0.35,
+      duration: 0.3,
       ease: 'power1.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
     gsap.from('.game-controls', {
       scrollTrigger: {
-        trigger: '.game-controls',
+        trigger: '#game',
         start: 'top 85%'
       },
       x: 30,
       opacity: 0,
       duration: 0.7,
-      delay: 0.15,
+      delay: 0.1,
       ease: 'power3.out',
-      clearProps: 'transform'
+      clearProps: 'all'
+    });
+
+    gsap.from('.game-actions .btn', {
+      scrollTrigger: {
+        trigger: '#game',
+        start: 'top 75%'
+      },
+      y: 20,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.5,
+      ease: 'power2.out',
+      clearProps: 'all'
     });
 
     // --- G. ScrollTrigger: Contact Section ---
     gsap.from('.contact-box', {
       scrollTrigger: {
         trigger: '#contact',
-        start: 'top 80%'
+        start: 'top 85%'
       },
       y: 35,
       opacity: 0,
       duration: 0.7,
       ease: 'power3.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
 
     gsap.from('.social-btn', {
       scrollTrigger: {
-        trigger: '.social-links',
-        start: 'top 90%'
+        trigger: '#contact',
+        start: 'top 80%'
       },
       y: 15,
       opacity: 0,
       stagger: 0.08,
       duration: 0.45,
       ease: 'power2.out',
-      clearProps: 'transform'
+      clearProps: 'all'
     });
+
+    // Refresh ScrollTrigger agar seluruh posisi elemen terhitung presisi
+    ScrollTrigger.refresh();
   };
 
   // Inisialisasi animasi GSAP setelah render DOM

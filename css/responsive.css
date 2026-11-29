@@ -133,6 +133,7 @@
   .about-actions,
   .skills-actions,
   .projects-actions,
+  .game-actions,
   .contact-action-group {
     flex-direction: column;
     width: 100%;
@@ -141,6 +142,7 @@
   .about-actions .btn,
   .skills-actions .btn,
   .projects-actions .btn,
+  .game-actions .btn,
   .contact-action-group .btn {
     width: 100%;
   }
