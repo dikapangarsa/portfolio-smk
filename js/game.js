@@ -6,6 +6,7 @@
  * 2. Posisi Tangga dan Ular 100% presisi mengacu langsung ke titik pusat kotak tujuan.
  * 3. Layering z-index: Tangga & Ular (SVG) berada DI BAWAH pion, sehingga pion tidak tertutup.
  * 4. Animasi pion melangkah kotak demi kotak (step-by-step) sesuai angka dadu.
+ * 5. Animasi pion MELOMPAT di tiap anak tangga saat naik, dan TERPELESET meliuk di badan ular saat turun.
  * ===================================================
  */
 
@@ -45,6 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let botPos = 1;
   let isPlayerTurn = true;
   let isGameOver = false;
+
+  // Penyimpanan data kurva ular (untuk animasi terpeleset mengikuti badan ular)
+  // Key: headTile, Value: { cp1x, cp1y, cp2x, cp2y, pHead, pTail }
+  const SNAKE_CURVE_DATA = {};
+
+  // Penyimpanan data posisi tangga (untuk animasi lompat di tiap anak tangga)
+  // Key: startTile, Value: { p1, p2, numRungs, dx, dy }
+  const LADDER_RAIL_DATA = {};
 
   // Elemen DOM
   const gameBoard = document.getElementById('gameBoard');
@@ -90,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /**
    * 2. Menggambar Tangga dan Ular secara Visual di Layer SVG
    * Berada di bawah pion dan pas di kotak asal serta kotak tujuan
+   * Sekaligus menyimpan data kurva ular & posisi tangga untuk keperluan animasi
    */
   function drawSnakesAndLaddersSvg() {
     if (!boardSvgOverlay) return;
@@ -112,8 +122,10 @@ document.addEventListener('DOMContentLoaded', () => {
     laddersGroup.setAttribute('id', 'laddersGroup');
 
     for (const [startTile, endTile] of Object.entries(LADDERS)) {
-      const p1 = getTileCenter(Number(startTile));
-      const p2 = getTileCenter(Number(endTile));
+      const sTile = Number(startTile);
+      const eTile = Number(endTile);
+      const p1 = getTileCenter(sTile);
+      const p2 = getTileCenter(eTile);
 
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
@@ -123,6 +135,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const nx = -dy / dist;
       const ny = dx / dist;
       const railOffset = 1.3; // Jarak antar dua tiang rel tangga
+      const numRungs = Math.max(3, Math.floor(dist / 3.4));
+
+      // Simpan data tangga untuk animasi lompat di tiap anak tangga
+      LADDER_RAIL_DATA[sTile] = { p1, p2, dx, dy, numRungs };
+
+      // Buat elemen SVG dengan data-* agar mudah diakses untuk highlight
+      const ladderG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      ladderG.setAttribute('data-ladder-start', sTile);
+      ladderG.setAttribute('class', 'ladder-group');
 
       // Rel Kiri Tangga
       const rail1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -131,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
       rail1.setAttribute('x2', p2.x + nx * railOffset);
       rail1.setAttribute('y2', p2.y + ny * railOffset);
       rail1.setAttribute('class', 'ladder-rail');
-      laddersGroup.appendChild(rail1);
+      ladderG.appendChild(rail1);
 
       // Rel Kanan Tangga
       const rail2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -140,10 +161,9 @@ document.addEventListener('DOMContentLoaded', () => {
       rail2.setAttribute('x2', p2.x - nx * railOffset);
       rail2.setAttribute('y2', p2.y - ny * railOffset);
       rail2.setAttribute('class', 'ladder-rail');
-      laddersGroup.appendChild(rail2);
+      ladderG.appendChild(rail2);
 
       // Anak Tangga (Rungs)
-      const numRungs = Math.max(3, Math.floor(dist / 3.4));
       for (let i = 1; i < numRungs; i++) {
         const t = i / numRungs;
         const rx = p1.x + t * dx;
@@ -154,8 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
         rung.setAttribute('x2', rx - nx * railOffset);
         rung.setAttribute('y2', ry - ny * railOffset);
         rung.setAttribute('class', 'ladder-rung');
-        laddersGroup.appendChild(rung);
+        ladderG.appendChild(rung);
       }
+
+      laddersGroup.appendChild(ladderG);
     }
     boardSvgOverlay.appendChild(laddersGroup);
 
@@ -164,8 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
     snakesGroup.setAttribute('id', 'snakesGroup');
 
     for (const [headTile, tailTile] of Object.entries(SNAKES)) {
-      const pHead = getTileCenter(Number(headTile));
-      const pTail = getTileCenter(Number(tailTile));
+      const hTile = Number(headTile);
+      const tTile = Number(tailTile);
+      const pHead = getTileCenter(hTile);
+      const pTail = getTileCenter(tTile);
 
       const dx = pTail.x - pHead.x;
       const dy = pTail.y - pHead.y;
@@ -182,11 +206,24 @@ document.addEventListener('DOMContentLoaded', () => {
       const cp2x = pHead.x + dx * 0.75 - nx * waveAmp;
       const cp2y = pHead.y + dy * 0.75 - ny * waveAmp;
 
+      // Simpan data kurva bezier ular untuk animasi terpeleset mengikuti badan ular
+      SNAKE_CURVE_DATA[hTile] = {
+        pHead: { x: pHead.x, y: pHead.y },
+        pTail: { x: pTail.x, y: pTail.y },
+        cp1: { x: cp1x, y: cp1y },
+        cp2: { x: cp2x, y: cp2y }
+      };
+
+      // Buat elemen SVG dengan data-* untuk highlight animasi
+      const snakeG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      snakeG.setAttribute('data-snake-head', hTile);
+      snakeG.setAttribute('class', 'snake-group');
+
       // Badan Ular
       const snakePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       snakePath.setAttribute('d', `M ${pHead.x} ${pHead.y} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pTail.x} ${pTail.y}`);
       snakePath.setAttribute('class', 'snake-body');
-      snakesGroup.appendChild(snakePath);
+      snakeG.appendChild(snakePath);
 
       // Kepala Ular
       const head = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -194,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
       head.setAttribute('cy', pHead.y);
       head.setAttribute('r', 2.0);
       head.setAttribute('class', 'snake-head');
-      snakesGroup.appendChild(head);
+      snakeG.appendChild(head);
 
       // Mata Ular
       const eye1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -202,28 +239,28 @@ document.addEventListener('DOMContentLoaded', () => {
       eye1.setAttribute('cy', pHead.y - 0.6);
       eye1.setAttribute('r', 0.5);
       eye1.setAttribute('class', 'snake-eye');
-      snakesGroup.appendChild(eye1);
+      snakeG.appendChild(eye1);
 
       const pup1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       pup1.setAttribute('cx', pHead.x - 0.6);
       pup1.setAttribute('cy', pHead.y - 0.6);
       pup1.setAttribute('r', 0.25);
       pup1.setAttribute('class', 'snake-pupil');
-      snakesGroup.appendChild(pup1);
+      snakeG.appendChild(pup1);
 
       const eye2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       eye2.setAttribute('cx', pHead.x + 0.6);
       eye2.setAttribute('cy', pHead.y - 0.6);
       eye2.setAttribute('r', 0.5);
       eye2.setAttribute('class', 'snake-eye');
-      snakesGroup.appendChild(eye2);
+      snakeG.appendChild(eye2);
 
       const pup2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       pup2.setAttribute('cx', pHead.x + 0.6);
       pup2.setAttribute('cy', pHead.y - 0.6);
       pup2.setAttribute('r', 0.25);
       pup2.setAttribute('class', 'snake-pupil');
-      snakesGroup.appendChild(pup2);
+      snakeG.appendChild(pup2);
 
       // Lidah Ular
       const tongue = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -232,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tongue.setAttribute('x2', pHead.x);
       tongue.setAttribute('y2', pHead.y - 3.2);
       tongue.setAttribute('class', 'snake-tongue');
-      snakesGroup.appendChild(tongue);
+      snakeG.appendChild(tongue);
 
       // Ekor Ular
       const tail = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -240,7 +277,9 @@ document.addEventListener('DOMContentLoaded', () => {
       tail.setAttribute('cy', pTail.y);
       tail.setAttribute('r', 1.0);
       tail.setAttribute('fill', '#b91c1c');
-      snakesGroup.appendChild(tail);
+      snakeG.appendChild(tail);
+
+      snakesGroup.appendChild(snakeG);
     }
     boardSvgOverlay.appendChild(snakesGroup);
   }
@@ -396,7 +435,111 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 7. Animasi Kocok Dadu Acak (1 - 6)
+   * Helper: Hitung titik pada kurva Cubic Bezier di posisi t (0 sampai 1)
+   * Formula: B(t) = (1-t)^3*P0 + 3(1-t)^2*t*P1 + 3(1-t)*t^2*P2 + t^3*P3
+   */
+  function getCubicBezierPoint(p0, p1, p2, p3, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x,
+      y: mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y
+    };
+  }
+
+  /**
+   * 7. Animasi Pion MELOMPAT di Sepanjang Anak Tangga (Rung per Rung)
+   * Pion bergerak naik dari kotak bawah ke kotak atas, melompat di tiap anak tangga
+   */
+  async function animateLadderClimb(pawnEl, startTile) {
+    if (!pawnEl) return;
+
+    const data = LADDER_RAIL_DATA[startTile];
+    if (!data) return;
+
+    const { p1, p2, dx, dy, numRungs } = data;
+
+    // Highlight tangga yang dipanjat
+    const ladderGroupEl = boardSvgOverlay.querySelector(`.ladder-group[data-ladder-start="${startTile}"]`);
+    if (ladderGroupEl) ladderGroupEl.classList.add('ladder-active');
+
+    // Tambahkan class animasi khusus memanjat
+    pawnEl.classList.add('ladder-climbing');
+
+    // Lompat dari titik awal (p1) sampai titik akhir (p2), rung per rung
+    // Mulai dari rung pertama (i=0 = p1 sendiri) sampai terakhir (p2)
+    const totalSteps = numRungs + 1; // +1 agar langkah terakhir mencapai p2 persis
+    for (let i = 0; i <= totalSteps; i++) {
+      const t = i / totalSteps;
+      const curX = p1.x + t * dx;
+      const curY = p1.y + t * dy;
+
+      pawnEl.style.left = `${curX}%`;
+      pawnEl.style.top = `${curY}%`;
+
+      // Efek hop di tiap anak tangga
+      pawnEl.classList.remove('ladder-hop');
+      // Trigger reflow agar animasi bisa ulang
+      void pawnEl.offsetWidth;
+      pawnEl.classList.add('ladder-hop');
+
+      await delay(130); // 130ms per anak tangga
+    }
+
+    // Pastikan pion tepat di posisi akhir tangga (p2)
+    pawnEl.style.left = `${p2.x}%`;
+    pawnEl.style.top = `${p2.y}%`;
+
+    // Bersihkan class animasi
+    pawnEl.classList.remove('ladder-climbing', 'ladder-hop');
+    if (ladderGroupEl) ladderGroupEl.classList.remove('ladder-active');
+
+    await delay(200);
+  }
+
+  /**
+   * 8. Animasi Pion TERPELESET Meliuk di Sepanjang Badan Ular (Bezier Curve)
+   * Pion bergerak meliuk mengikuti lekukan badan ular dari kepala ke ekor
+   */
+  async function animateSnakeSlide(pawnEl, headTile) {
+    if (!pawnEl) return;
+
+    const data = SNAKE_CURVE_DATA[headTile];
+    if (!data) return;
+
+    const { pHead, pTail, cp1, cp2 } = data;
+
+    // Highlight ular yang diluncuri
+    const snakeGroupEl = boardSvgOverlay.querySelector(`.snake-group[data-snake-head="${headTile}"]`);
+    if (snakeGroupEl) snakeGroupEl.classList.add('snake-active');
+
+    // Tambahkan class animasi khusus terpeleset (efek goyang/meliuk)
+    pawnEl.classList.add('snake-slipping');
+
+    // Sampel 16 titik di sepanjang kurva bezier badan ular
+    const NUM_STEPS = 16;
+    for (let i = 0; i <= NUM_STEPS; i++) {
+      const t = i / NUM_STEPS;
+      const pt = getCubicBezierPoint(pHead, cp1, cp2, pTail, t);
+
+      pawnEl.style.left = `${pt.x}%`;
+      pawnEl.style.top = `${pt.y}%`;
+
+      await delay(50); // 50ms per titik kurva (terasa meliuk cepat tapi terlihat)
+    }
+
+    // Pastikan pion tepat di posisi ekor ular
+    pawnEl.style.left = `${pTail.x}%`;
+    pawnEl.style.top = `${pTail.y}%`;
+
+    // Bersihkan class animasi
+    pawnEl.classList.remove('snake-slipping');
+    if (snakeGroupEl) snakeGroupEl.classList.remove('snake-active');
+
+    await delay(200);
+  }
+
+  /**
+   * 9. Animasi Kocok Dadu Acak (1 - 6)
    */
   function rollDiceAnimation(callback) {
     diceDisplay.classList.add('rolling');
@@ -416,7 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 8. Giliran Pemain
+   * 10. Giliran Pemain
    */
   function handlePlayerTurn() {
     if (!isPlayerTurn || isGameOver) return;
@@ -430,31 +573,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let logMsg = `Anda mendapat angka <strong>${dice}</strong> dan tiba di kotak <strong>${targetPos}</strong>. `;
 
-      // Cek Tangga (Naik)
+      // Cek Tangga (Naik) → Animasi lompat di tiap anak tangga
       if (LADDERS[targetPos]) {
         const dest = LADDERS[targetPos];
-        logMsg += `🎉 <strong>HORE!</strong> Anda menemukan <strong>Tangga 🪜</strong>! Memanjat naik ke kotak <strong>${dest}</strong>!`;
+        logMsg += `🎉 <strong>HORE!</strong> Anda menemukan <strong>Tangga 🪜</strong>! Pion melompat-lompat naik ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(450);
+        await delay(300);
 
-        if (userPawn) userPawn.classList.add('climbing');
+        // Jalankan animasi memanjat rung per rung, lalu update posisi state di akhir
+        await animateLadderClimb(userPawn, targetPos);
         playerPos = dest;
         renderPawns();
-        await delay(400);
-        if (userPawn) userPawn.classList.remove('climbing');
       }
-      // Cek Ular (Turun)
+      // Cek Ular (Turun) → Animasi terpeleset meliuk di badan ular
       else if (SNAKES[targetPos]) {
         const dest = SNAKES[targetPos];
-        logMsg += `😱 <strong>AWAS!</strong> Anda menginjak <strong>Ular 🐍</strong>! Tergelincir turun ke kotak <strong>${dest}</strong>!`;
+        logMsg += `😱 <strong>AWAS!</strong> Anda menginjak <strong>Ular 🐍</strong>! Pion terpeleset meliuk turun ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(450);
+        await delay(300);
 
-        if (userPawn) userPawn.classList.add('climbing');
+        // Jalankan animasi terpeleset mengikuti lekukan badan ular, lalu update posisi state di akhir
+        await animateSnakeSlide(userPawn, targetPos);
         playerPos = dest;
         renderPawns();
-        await delay(400);
-        if (userPawn) userPawn.classList.remove('climbing');
       } else {
         gameStatus.innerHTML = logMsg;
       }
@@ -474,7 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 9. Giliran Bot Komputer
+   * 11. Giliran Bot Komputer
    */
   function handleBotTurn() {
     if (isGameOver) return;
@@ -488,31 +629,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let logMsg = `Bot mendapat angka <strong>${dice}</strong> dan tiba di kotak <strong>${targetPos}</strong>. `;
 
-      // Cek Tangga untuk Bot
+      // Cek Tangga untuk Bot → Animasi lompat di tiap anak tangga
       if (LADDERS[targetPos]) {
         const dest = LADDERS[targetPos];
-        logMsg += `🚀 Bot menemukan <strong>Tangga 🪜</strong>! Naik ke kotak <strong>${dest}</strong>!`;
+        logMsg += `🚀 Bot menemukan <strong>Tangga 🪜</strong>! Pion Bot melompat-lompat naik ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(450);
+        await delay(300);
 
-        if (botPawn) botPawn.classList.add('climbing');
+        await animateLadderClimb(botPawn, targetPos);
         botPos = dest;
         renderPawns();
-        await delay(400);
-        if (botPawn) botPawn.classList.remove('climbing');
       }
-      // Cek Ular untuk Bot
+      // Cek Ular untuk Bot → Animasi terpeleset meliuk di badan ular
       else if (SNAKES[targetPos]) {
         const dest = SNAKES[targetPos];
-        logMsg += `🐍 Bot menginjak <strong>Ular 🐍</strong>! Turun ke kotak <strong>${dest}</strong>!`;
+        logMsg += `🐍 Bot menginjak <strong>Ular 🐍</strong>! Pion Bot terpeleset meliuk turun ke kotak <strong>${dest}</strong>!`;
         gameStatus.innerHTML = logMsg;
-        await delay(450);
+        await delay(300);
 
-        if (botPawn) botPawn.classList.add('climbing');
+        await animateSnakeSlide(botPawn, targetPos);
         botPos = dest;
         renderPawns();
-        await delay(400);
-        if (botPawn) botPawn.classList.remove('climbing');
       } else {
         gameStatus.innerHTML = logMsg;
       }
@@ -532,7 +669,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 10. Mulai Ulang Permainan
+   * 12. Mulai Ulang Permainan
    */
   function resetGame() {
     playerPos = 1;
