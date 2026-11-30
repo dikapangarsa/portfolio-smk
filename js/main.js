@@ -56,28 +56,68 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Tutup menu saat salah satu link diklik (di layar HP)
-    // Sekaligus gunakan Lenis untuk scroll ke target agar tetap smooth
+    // Tutup menu hamburger jika tombol navigasi diklik
     navLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
+      link.addEventListener('click', () => {
         navMenu.classList.remove('show-menu');
         if (navToggleIcon) {
           navToggleIcon.classList.remove('ri-close-line');
           navToggleIcon.classList.add('ri-menu-3-line');
         }
-
-        // Smooth scroll via Lenis ke section yang dituju
-        const href = link.getAttribute('href');
-        if (href && href.startsWith('#') && window.__lenis) {
-          e.preventDefault();
-          const target = document.querySelector(href);
-          if (target) window.__lenis.scrollTo(target, { offset: -70 });
-        }
       });
     });
   }
 
-  // 2. Scroll Spy: Menandai Nav Link yang Sedang Aktif
+  // ===================================================
+  // 2. SMOOTH SCROLLING SINEMATIK UNTUK SEMUA SHORTCUT & LINK (#)
+  // Menangani seluruh tombol pintasan di halaman:
+  // - Tombol Hero ("Lihat Proyek", "Hubungi Saya", "Main Game 10x10")
+  // - Tombol About, Skills, Projects, Logo Navbar, dan Menu Navigasi
+  // ===================================================
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', (e) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#' || href.length <= 1) return;
+
+      let target = null;
+      try {
+        target = document.querySelector(href);
+      } catch (err) {
+        return;
+      }
+
+      if (target) {
+        e.preventDefault();
+
+        // Pastikan menu hamburger mobile tertutup jika sedang terbuka
+        if (navMenu && navMenu.classList.contains('show-menu')) {
+          navMenu.classList.remove('show-menu');
+          if (navToggleIcon) {
+            navToggleIcon.classList.remove('ri-close-line');
+            navToggleIcon.classList.add('ri-menu-3-line');
+          }
+        }
+
+        // Update URL hash secara rapi tanpa memicu loncatan instan browser
+        if (window.history && window.history.pushState) {
+          window.history.pushState(null, null, href);
+        }
+
+        // Luncurkan animasi scrolling otomatis yang halus, sinematik, & nyaman dipandang
+        if (window.__lenis) {
+          window.__lenis.scrollTo(target, {
+            offset: -70,     // Offset tinggi navbar agar judul tidak tertutup
+            duration: 1.3,   // Durasi scrolling mulus (gliding)
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Easing expo lembut & anggun
+          });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    });
+  });
+
+  // 3. Scroll Spy: Menandai Nav Link yang Sedang Aktif
   const sections = document.querySelectorAll('section[id]');
 
   const scrollActive = () => {
@@ -101,13 +141,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('scroll', scrollActive);
 
-  // 3. Update Tahun Hak Cipta di Footer Otomatis
+  // 4. Update Tahun Hak Cipta di Footer Otomatis
   const currentYearEl = document.getElementById('currentYear');
   if (currentYearEl) {
     currentYearEl.textContent = new Date().getFullYear();
   }
 
-  // 4. Tombol Interaktif "Salin Alamat Email" dengan Efek Feedback
+  // 5. Tombol Interaktif "Salin Alamat Email" dengan Efek Feedback
   const copyEmailBtn = document.getElementById('copyEmailBtn');
   const copyText = document.getElementById('copyText');
   const copyIcon = document.getElementById('copyIcon');
@@ -133,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 5. Toggle Tampilkan / Sembunyikan Panduan Aturan Game
+  // 6. Toggle Tampilkan / Sembunyikan Panduan Aturan Game
   const rulesToggleBtn = document.getElementById('rulesToggleBtn');
   const gameRulesCard = document.getElementById('gameRulesCard');
 
@@ -149,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===================================================
-  // 6. ANIMASI GSAP + SCROLLTRIGGER (Scroll Entrance Aman)
+  // 7. ANIMASI GSAP + SCROLLTRIGGER (Scroll Entrance Aman)
   // Menggunakan clearProps: 'all' agar SELURUH tombol & kartu
   // selalu tampil 100% dan tidak pernah tersembunyi/hilang
   // ===================================================
