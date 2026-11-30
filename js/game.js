@@ -602,7 +602,75 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 10. Giliran Pemain
+   * 10. Efek Animasi Selebrasi Kemenangan di Garis Finish (Kotak 100)
+   */
+  function triggerVictoryCelebration(isPlayerWon) {
+    const boardWrapper = document.querySelector('.board-wrapper-rel');
+    if (!boardWrapper) return;
+
+    // 1. Highlight kotak 100 (Finish Tile) berdenyut emas
+    const finishTile = document.querySelector('.tile-finish');
+    if (finishTile) finishTile.classList.add('celebrate-finish');
+
+    // 2. Beri animasi melompat juara pada pion pemenang
+    const winnerPawn = isPlayerWon ? userPawn : botPawn;
+    if (winnerPawn) winnerPawn.classList.add('victory-winner');
+
+    // 3. Buat kontainer selebrasi dan partikel kembang api / confetti
+    let victoryOverlay = document.getElementById('victoryOverlay');
+    if (!victoryOverlay) {
+      victoryOverlay = document.createElement('div');
+      victoryOverlay.id = 'victoryOverlay';
+      victoryOverlay.className = 'victory-overlay';
+      boardWrapper.appendChild(victoryOverlay);
+    }
+    victoryOverlay.innerHTML = '';
+
+    // Buat Banner Kemenangan Interaktif di Tengah Papan
+    const banner = document.createElement('div');
+    banner.className = 'victory-banner';
+    banner.innerHTML = `
+      <div class="victory-icon">${isPlayerWon ? '🏆' : '🤖'}</div>
+      <h3 class="victory-title">${isPlayerWon ? 'SELAMAT, ANDA JUARA!' : 'BOT MENANG!'}</h3>
+      <p class="victory-desc">${isPlayerWon ? 'Pion Anda berhasil mencapai kotak 100!' : 'Bot komputer mencapai kotak 100 lebih dulu.'}</p>
+      <button class="btn btn-sm btn-primary victory-play-again" id="victoryPlayAgainBtn">
+        <i class="ri-restart-line"></i> Main Lagi
+      </button>
+    `;
+    victoryOverlay.appendChild(banner);
+
+    // Event listener untuk tombol "Main Lagi" di banner
+    const playAgainBtn = banner.querySelector('#victoryPlayAgainBtn');
+    if (playAgainBtn) {
+      playAgainBtn.addEventListener('click', resetGame);
+    }
+
+    // Taburkan partikel confetti berwarna-warni
+    const colors = ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#ec4899', '#8b5cf6', '#fbbf24'];
+    const totalConfetti = 40;
+
+    for (let i = 0; i < totalConfetti; i++) {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti-particle';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const startX = Math.random() * 100;
+      const animDelay = Math.random() * 0.8;
+      const duration = 1.6 + Math.random() * 1.4;
+      const size = 6 + Math.random() * 8;
+
+      confetti.style.left = `${startX}%`;
+      confetti.style.backgroundColor = color;
+      confetti.style.width = `${size}px`;
+      confetti.style.height = `${size * 0.6}px`;
+      confetti.style.animationDelay = `${animDelay}s`;
+      confetti.style.animationDuration = `${duration}s`;
+
+      victoryOverlay.appendChild(confetti);
+    }
+  }
+
+  /**
+   * 11. Giliran Pemain
    * Token di-snapshot di awal giliran agar setiap await memegang token yang sama
    */
   function handlePlayerTurn() {
@@ -661,10 +729,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (playerPos === TOTAL_TILES) {
         isGameOver = true;
         gameStatus.innerHTML = `🏆 <strong>SELAMAT!</strong> Anda berhasil mencapai kotak 100 dan memenangkan permainan!`;
+        triggerVictoryCelebration(true);
         return;
       }
 
-      // Alihkan Giliran ke Bot Komputer
+      // Aturan Baru: Jika mendapat angka 6, lempar dadu lagi SETELAH pion selesai melangkah
+      if (dice === 6) {
+        isPlayerTurn = true;
+        diceBtn.disabled = false;
+        gameStatus.innerHTML += `<br>🎲 <strong>BONUS DADU 6!</strong> Anda berhak melempar dadu sekali lagi. Silakan klik "Kocok Dadu"!`;
+        return;
+      }
+
+      // Alihkan Giliran ke Bot Komputer jika bukan angka 6
       isPlayerTurn = false;
       gameStatus.innerHTML += `<br><em>🤖 Giliran Bot (Komputer) dalam 1 detik...</em>`;
       setTimeout(() => { if (!token.cancelled) handleBotTurn(); }, 1000);
@@ -672,7 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 11. Giliran Bot Komputer
+   * 12. Giliran Bot Komputer
    */
   function handleBotTurn() {
     if (isGameOver) return;
@@ -730,10 +807,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (botPos === TOTAL_TILES) {
         isGameOver = true;
         gameStatus.innerHTML = `🤖 <strong>Bot mencapai kotak 100 lebih dulu!</strong> Jangan menyerah, tekan "Mulai Ulang Game" untuk tanding ulang!`;
+        triggerVictoryCelebration(false);
         return;
       }
 
-      // Kembalikan Giliran ke Pemain
+      // Aturan Baru: Jika Bot mendapat angka 6, sistem melempar dadu lagi SETELAH pion selesai melangkah
+      if (dice === 6) {
+        gameStatus.innerHTML += `<br>🎲 <strong>BONUS DADU 6 UNTUK BOT!</strong> Bot melempar dadu sekali lagi dalam 1.2 detik...`;
+        setTimeout(() => {
+          if (!token.cancelled && !isGameOver) handleBotTurn();
+        }, 1200);
+        return;
+      }
+
+      // Kembalikan Giliran ke Pemain jika bukan angka 6
       isPlayerTurn = true;
       diceBtn.disabled = false;
       gameStatus.innerHTML += `<br><strong>👉 Giliran Anda! Tekan "Kocok Dadu" untuk melangkah.</strong>`;
@@ -741,7 +828,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * 12. Mulai Ulang Permainan — Hentikan SEMUA animasi yang sedang berjalan seketika
+   * 13. Mulai Ulang Permainan — Hentikan SEMUA animasi yang sedang berjalan seketika
    */
   function resetGame() {
     // 1. Batalkan semua animasi aktif (token lama di-cancel, token baru dibuat)
@@ -753,22 +840,29 @@ document.addEventListener('DOMContentLoaded', () => {
     isPlayerTurn = true;
     isGameOver = false;
 
-    // 3. Bersihkan class animasi yang mungkin masih menempel di pion
+    // 3. Bersihkan animasi selebrasi kemenangan & confetti
+    const victoryOverlay = document.getElementById('victoryOverlay');
+    if (victoryOverlay) victoryOverlay.remove();
+
+    const finishTile = document.querySelector('.tile-finish');
+    if (finishTile) finishTile.classList.remove('celebrate-finish');
+
+    // 4. Bersihkan class animasi yang mungkin masih menempel di pion
     [userPawn, botPawn].forEach(p => {
       if (!p) return;
-      p.classList.remove('hopping', 'ladder-climbing', 'ladder-hop', 'snake-slipping', 'climbing');
+      p.classList.remove('hopping', 'ladder-climbing', 'ladder-hop', 'snake-slipping', 'climbing', 'victory-winner');
     });
 
-    // 4. Bersihkan highlight tangga & ular yang mungkin masih menyala
+    // 5. Bersihkan highlight tangga & ular yang mungkin masih menyala
     boardSvgOverlay.querySelectorAll('.ladder-active').forEach(el => el.classList.remove('ladder-active'));
     boardSvgOverlay.querySelectorAll('.snake-active').forEach(el => el.classList.remove('snake-active'));
 
-    // 5. Reset tampilan
+    // 6. Reset tampilan
     diceBtn.disabled = false;
     diceDisplay.textContent = '⚀';
     gameStatus.textContent = 'Permainan di-reset. Tekan "Kocok Dadu" untuk memulai!';
 
-    // 6. Pindahkan pion ke posisi awal
+    // 7. Pindahkan pion ke posisi awal
     renderPawns();
   }
 
