@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     66: 45,
     76: 58,
     89: 53,
-    99: 41
+    98: 78
   };
 
   // Simbol Unicode Dadu 1 - 6
