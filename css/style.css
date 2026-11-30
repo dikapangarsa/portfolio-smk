@@ -64,6 +64,12 @@ html.lenis, html.lenis body {
   overflow: hidden;
 }
 
+/* GPU Acceleration & Rendering Optimizations */
+.hero-content, .hero-avatar, .project-card, .skill-card, .about-card, .board-wrapper-rel {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
 body {
   min-height: 100vh;
   display: flex;

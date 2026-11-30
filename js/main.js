@@ -12,7 +12,7 @@
   if (typeof Lenis === 'undefined') return;
 
   const lenis = new Lenis({
-    lerp: 0.1,              // Nilai interpolasi ideal: instan merespons scroll tanpa rasa berat/delay
+    lerp: 0.12,             // Nilai interpolasi responsif tanpa lag
     wheelMultiplier: 1.0,   // Kecepatan putar mouse 1:1 natural
     touchMultiplier: 1.0,
     smoothWheel: true,
@@ -21,19 +21,11 @@
 
   window.__lenis = lenis;
 
-  // Sambungkan tunggal dengan GSAP ticker jika GSAP tersedia
-  if (typeof gsap !== 'undefined') {
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
-  } else {
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
+  function raf(time) {
+    lenis.raf(time);
     requestAnimationFrame(raf);
   }
+  requestAnimationFrame(raf);
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -117,29 +109,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 3. Scroll Spy: Menandai Nav Link yang Sedang Aktif
+  // ===================================================
+  // 3. SCROLL SPY BEBAS LAG: MENGGUNAKAN INTERSECTION OBSERVER
+  // Menggantikan window scroll listener agar tidak memicu layout reflow
+  // ===================================================
   const sections = document.querySelectorAll('section[id]');
+  const navLinksList = document.querySelectorAll('.nav-menu a[href^="#"]');
 
-  const scrollActive = () => {
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-
-    sections.forEach(current => {
-      const sectionHeight = current.offsetHeight;
-      const sectionTop = current.offsetTop - 100;
-      const sectionId = current.getAttribute('id');
-      const navLinkCurrent = document.querySelector(`.nav-menu a[href*="${sectionId}"]`);
-
-      if (navLinkCurrent) {
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-          navLinkCurrent.classList.add('active');
-        } else {
-          navLinkCurrent.classList.remove('active');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinksList.forEach(link => {
+            if (link.getAttribute('href') === `#${id}`) {
+              link.classList.add('active');
+            } else {
+              link.classList.remove('active');
+            }
+          });
         }
-      }
+      });
+    }, {
+      rootMargin: '-20% 0px -65% 0px',
+      threshold: 0
     });
-  };
 
-  window.addEventListener('scroll', scrollActive);
+    sections.forEach(section => observer.observe(section));
+  }
 
   // 4. Update Tahun Hak Cipta di Footer Otomatis
   const currentYearEl = document.getElementById('currentYear');
@@ -323,23 +320,6 @@ document.addEventListener('DOMContentLoaded', () => {
       opacity: 0,
       duration: 0.7,
       ease: 'power3.out',
-      clearProps: 'all'
-    });
-
-    gsap.from('.tile', {
-      scrollTrigger: {
-        trigger: '#game',
-        start: 'top 85%'
-      },
-      scale: 0.6,
-      opacity: 0,
-      stagger: {
-        grid: [10, 10],
-        from: 'center',
-        amount: 0.35
-      },
-      duration: 0.3,
-      ease: 'power1.out',
       clearProps: 'all'
     });
 
