@@ -3,6 +3,20 @@
    Mobile-First & Breakpoints
    =================================================== */
 
+/* ---------- Desktop Besar / Full HD (≥ 1280px) — skala nyaman di laptop ---------- */
+@media (min-width: 1280px) {
+  html {
+    font-size: 15px; /* Sedikit lebih kecil dari default 16px agar konten terasa lebih lega */
+  }
+}
+
+/* ---------- Desktop Sangat Besar (≥ 1600px) ---------- */
+@media (min-width: 1600px) {
+  html {
+    font-size: 15.5px;
+  }
+}
+
 /* ---------- Tablet (< 992px) ---------- */
 @media (max-width: 992px) {
   .hero-container {

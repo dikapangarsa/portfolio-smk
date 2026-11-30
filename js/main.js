@@ -5,6 +5,33 @@
  * ===================================================
  */
 
+// ===================================================
+// LENIS SMOOTH SCROLL
+// Harus diinisialisasi SEBELUM DOMContentLoaded
+// agar scroll sudah berjalan halus sejak halaman terbuka
+// ===================================================
+(function initLenis() {
+  if (typeof Lenis === 'undefined') return;
+
+  const lenis = new Lenis({
+    duration: 1.2,          // Durasi animasi scroll (detik) — lebih tinggi = lebih lambat & smooth
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Ease out expo — terasa natural
+    smooth: true,
+    smoothTouch: false,     // Nonaktifkan di layar sentuh agar feel native HP tetap terjaga
+    touchMultiplier: 2,
+  });
+
+  // Hubungkan Lenis ke GSAP ticker agar ScrollTrigger sync
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  // Buat Lenis bisa diakses dari luar (agar smooth scroll saat klik nav link)
+  window.__lenis = lenis;
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Inisialisasi Hamburger Menu Mobile
   const navToggle = document.getElementById('navToggle');
@@ -26,12 +53,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Tutup menu saat salah satu link diklik (di layar HP)
+    // Sekaligus gunakan Lenis untuk scroll ke target agar tetap smooth
     navLinks.forEach(link => {
-      link.addEventListener('click', () => {
+      link.addEventListener('click', (e) => {
         navMenu.classList.remove('show-menu');
         if (navToggleIcon) {
           navToggleIcon.classList.remove('ri-close-line');
           navToggleIcon.classList.add('ri-menu-3-line');
+        }
+
+        // Smooth scroll via Lenis ke section yang dituju
+        const href = link.getAttribute('href');
+        if (href && href.startsWith('#') && window.__lenis) {
+          e.preventDefault();
+          const target = document.querySelector(href);
+          if (target) window.__lenis.scrollTo(target, { offset: -70 });
         }
       });
     });
@@ -120,6 +156,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     gsap.registerPlugin(ScrollTrigger);
+
+    // Sync GSAP ScrollTrigger dengan Lenis agar posisi trigger selalu akurat
+    if (window.__lenis) {
+      window.__lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        window.__lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    }
 
     // --- A. Hero Section Intro Timeline saat Halaman Pertama Kali Dibuka ---
     const heroTL = gsap.timeline({ defaults: { ease: 'power3.out' } });

@@ -383,11 +383,6 @@ button {
   object-position: top center;
   border-radius: calc(var(--radius-lg) - 2px);
   display: block;
-  transition: transform 0.4s ease;
-}
-
-.avatar-card.avatar-photo:hover .avatar-img {
-  transform: scale(1.04);
 }
 
 .avatar-icon {
