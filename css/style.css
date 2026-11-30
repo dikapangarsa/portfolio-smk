@@ -357,7 +357,7 @@ button {
 
 .avatar-card {
   width: 260px;
-  height: 260px;
+  height: 300px;
   background: linear-gradient(145deg, var(--bg-card), var(--bg-card-hover));
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -366,6 +366,28 @@ button {
   align-items: center;
   justify-content: center;
   box-shadow: 0 20px 30px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+/* Kartu foto: tampilan foto nyata pengguna */
+.avatar-card.avatar-photo {
+  padding: 0;
+  border: 2.5px solid var(--primary);
+  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.12), 0 24px 40px rgba(0, 0, 0, 0.5);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: calc(var(--radius-lg) - 2px);
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.avatar-card.avatar-photo:hover .avatar-img {
+  transform: scale(1.04);
 }
 
 .avatar-icon {
