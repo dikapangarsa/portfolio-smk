@@ -6,30 +6,34 @@
  */
 
 // ===================================================
-// LENIS SMOOTH SCROLL
-// Harus diinisialisasi SEBELUM DOMContentLoaded
-// agar scroll sudah berjalan halus sejak halaman terbuka
+// LENIS SMOOTH SCROLL (Ringan, Responsif & Silky Smooth)
 // ===================================================
 (function initLenis() {
   if (typeof Lenis === 'undefined') return;
 
   const lenis = new Lenis({
-    duration: 1.2,          // Durasi animasi scroll (detik) — lebih tinggi = lebih lambat & smooth
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Ease out expo — terasa natural
-    smooth: true,
-    smoothTouch: false,     // Nonaktifkan di layar sentuh agar feel native HP tetap terjaga
-    touchMultiplier: 2,
+    lerp: 0.1,              // Nilai interpolasi ideal: instan merespons scroll tanpa rasa berat/delay
+    wheelMultiplier: 1.0,   // Kecepatan putar mouse 1:1 natural
+    touchMultiplier: 1.0,
+    smoothWheel: true,
+    smoothTouch: false,     // Layar sentuh tetap native agar tidak berat di HP/touchpad
   });
 
-  // Hubungkan Lenis ke GSAP ticker agar ScrollTrigger sync
-  function raf(time) {
-    lenis.raf(time);
+  window.__lenis = lenis;
+
+  // Sambungkan tunggal dengan GSAP ticker jika GSAP tersedia
+  if (typeof gsap !== 'undefined') {
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+  } else {
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
     requestAnimationFrame(raf);
   }
-  requestAnimationFrame(raf);
-
-  // Buat Lenis bisa diakses dari luar (agar smooth scroll saat klik nav link)
-  window.__lenis = lenis;
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -160,10 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sync GSAP ScrollTrigger dengan Lenis agar posisi trigger selalu akurat
     if (window.__lenis) {
       window.__lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => {
-        window.__lenis.raf(time * 1000);
-      });
-      gsap.ticker.lagSmoothing(0);
     }
 
     // --- A. Hero Section Intro Timeline saat Halaman Pertama Kali Dibuka ---

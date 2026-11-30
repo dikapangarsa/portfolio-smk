@@ -39,11 +39,29 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior dikendalikan oleh Lenis agar tidak terjadi benturan scroll yang berat */
+  scroll-behavior: auto !important;
   font-family: var(--font-family);
   background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.6;
+}
+
+/* Lenis Support CSS (Mencegah scroll lag / berat) */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
