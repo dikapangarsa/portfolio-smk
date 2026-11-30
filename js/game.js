@@ -97,7 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const diceDisplay = document.getElementById('diceDisplay');
   const diceBtn = document.getElementById('diceBtn');
   const resetBtn = document.getElementById('resetBtn');
-  const quickResetBtn = document.getElementById('quickResetBtn');
   const gameStatus = document.getElementById('gameStatus');
   const playerPosEl = document.getElementById('playerPos');
   const botPosEl = document.getElementById('botPos');
@@ -869,7 +868,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Event Listeners
   if (diceBtn) diceBtn.addEventListener('click', handlePlayerTurn);
   if (resetBtn) resetBtn.addEventListener('click', resetGame);
-  if (quickResetBtn) quickResetBtn.addEventListener('click', resetGame);
 
   // Resize Listener: Pastikan Gambar Tangga & Ular selalu pas jika ukuran jendela browser berubah
   window.addEventListener('resize', () => {
