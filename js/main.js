@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (copyEmailBtn && copyText && copyIcon) {
     copyEmailBtn.addEventListener('click', async () => {
-      const email = copyEmailBtn.getAttribute('data-email') || 'emailanda@example.com';
+      const email = copyEmailBtn.getAttribute('data-email') || 'dikapangarse@gmail.com';
       try {
         await navigator.clipboard.writeText(email);
         copyEmailBtn.classList.add('copied');
