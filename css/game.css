@@ -228,20 +228,17 @@
 .ladder-active .ladder-rung {
   stroke: #6ee7b7 !important;
   stroke-width: 2.2 !important;
-  filter: drop-shadow(0 0 6px #34d399) !important;
   transition: stroke 0.2s ease, stroke-width 0.2s ease;
 }
 
 /* Highlight Ular saat Terpeleset */
 .snake-active .snake-body {
   stroke-width: 4.6 !important;
-  filter: drop-shadow(0 0 10px #ef4444) !important;
   transition: stroke-width 0.2s ease;
 }
 
 .snake-active .snake-head {
   r: 2.6 !important;
-  filter: drop-shadow(0 0 8px #ef4444) !important;
   transition: r 0.2s ease;
 }
 
@@ -311,9 +308,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  backdrop-filter: blur(2px);
-  background: radial-gradient(circle, rgba(15, 23, 42, 0.4) 0%, rgba(11, 17, 30, 0.75) 100%);
-  animation: fadeInVictory 0.4s ease-out forwards;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.55) 0%, rgba(11, 17, 30, 0.85) 100%);
+  animation: fadeInVictory 0.35s ease-out forwards;
 }
 
 @keyframes fadeInVictory {
@@ -400,12 +396,11 @@
   }
 }
 
-/* Styling Elemen Visual SVG Tangga & Ular */
+/* Styling Elemen Visual SVG Tangga & Ular (Tanpa filter drop-shadow berat di SVG) */
 .ladder-rail {
   stroke: #10b981;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.5));
 }
 
 .ladder-rung {
@@ -419,12 +414,10 @@
   stroke-width: 3.2;
   stroke-linecap: round;
   fill: none;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.6));
 }
 
 .snake-head {
   fill: #ef4444;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.8));
 }
 
 .snake-eye {

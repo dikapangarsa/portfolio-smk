@@ -57,27 +57,29 @@ document.addEventListener('DOMContentLoaded', () => {
    *     sehingga semua loop animasi yang sedang berjalan langsung berhenti,
    *     lalu token baru dibuat untuk sesi berikutnya.
    */
-  let activeToken = { cancelled: false };
+  let activeToken = { cancelled: false, cancelHandlers: [] };
 
   function cancelAllAnimations() {
     activeToken.cancelled = true; // Batalkan token aktif → semua animasi lama berhenti
-    activeToken = { cancelled: false }; // Buat token segar untuk sesi berikutnya
+    activeToken.cancelHandlers.forEach(fn => fn());
+    activeToken.cancelHandlers = [];
+    activeToken = { cancelled: false, cancelHandlers: [] }; // Buat token segar untuk sesi berikutnya
   }
 
-  // Helper jeda yang sadar token: akan resolve sebelum waktunya jika token dibatalkan
+  // Helper jeda yang sadar token tanpa polling setInterval (0% beban CPU saat menunggu)
   function delayOrCancel(ms, token) {
+    if (token.cancelled) return Promise.resolve();
     return new Promise(resolve => {
-      const timer = setTimeout(resolve, ms);
-      // Polling setiap 16ms (satu frame) untuk cek pembatalan
-      const check = setInterval(() => {
-        if (token.cancelled) {
-          clearTimeout(timer);
-          clearInterval(check);
-          resolve(); // resolve segera agar await tidak menggantung
-        }
-      }, 16);
-      // Bersihkan interval saat timer selesai normal
-      setTimeout(() => clearInterval(check), ms + 20);
+      const onCancel = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        const idx = token.cancelHandlers.indexOf(onCancel);
+        if (idx !== -1) token.cancelHandlers.splice(idx, 1);
+        resolve();
+      }, ms);
+      token.cancelHandlers.push(onCancel);
     });
   }
 
@@ -105,22 +107,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
   /**
-   * 1. Menghitung Koordinat Titik Pusat Kotak
-   * Mengambil posisi fisik nyata elemen kotak di DOM agar 100% presisi dan tidak pernah meleset
+   * 1. Menghitung Koordinat Titik Pusat Kotak (O(1) Tanpa Layout Reflow)
+   * Papan 10x10 menggunakan grid seragam tanpa celah sehingga rumus matematis 100% identik dengan posisi DOM
    */
   function getTileCenter(tileNum) {
-    const tileEl = document.querySelector(`.tile[data-tile="${tileNum}"]`);
-    if (tileEl && gameBoard) {
-      const boardRect = gameBoard.getBoundingClientRect();
-      const tileRect = tileEl.getBoundingClientRect();
-      if (boardRect.width > 0 && boardRect.height > 0) {
-        const x = ((tileRect.left + tileRect.width / 2 - boardRect.left) / boardRect.width) * 100;
-        const y = ((tileRect.top + tileRect.height / 2 - boardRect.top) / boardRect.height) * 100;
-        return { x, y };
-      }
-    }
-
-    // Perhitungan matematis cadangan untuk papan 10x10 zig-zag
     const row = Math.floor((tileNum - 1) / BOARD_SIZE) + 1; // 1 (bawah) s/d 10 (atas)
     const indexInRow = (tileNum - 1) % BOARD_SIZE;
     const col = (row % 2 === 1) ? (indexInRow + 1) : (BOARD_SIZE - indexInRow);
@@ -328,6 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!gameBoard) return;
     gameBoard.innerHTML = '';
 
+    // Gunakan DocumentFragment agar 100 kotak dirender dalam 1 kali DOM reflow
+    const fragment = document.createDocumentFragment();
+
     for (let row = BOARD_SIZE; row >= 1; row--) {
       const rowNumbers = [];
       const startNum = (row - 1) * BOARD_SIZE + 1;
@@ -377,15 +370,15 @@ document.addEventListener('DOMContentLoaded', () => {
           tile.appendChild(badge);
         }
 
-        gameBoard.appendChild(tile);
+        fragment.appendChild(tile);
       });
     }
 
-    // Gambar Tangga dan Ular setelah layout selesai dirender
-    setTimeout(() => {
-      drawSnakesAndLaddersSvg();
-      renderPawns();
-    }, 50);
+    gameBoard.appendChild(fragment);
+
+    // Gambar Tangga, Ular, & Pion langsung tanpa delay tambahan
+    drawSnakesAndLaddersSvg();
+    renderPawns();
   }
 
   /**
@@ -869,12 +862,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (diceBtn) diceBtn.addEventListener('click', handlePlayerTurn);
   if (resetBtn) resetBtn.addEventListener('click', resetGame);
 
-  // Resize Listener: Pastikan Gambar Tangga & Ular selalu pas jika ukuran jendela browser berubah
-  window.addEventListener('resize', () => {
-    drawSnakesAndLaddersSvg();
-    renderPawns();
-  });
-
-  // Inisialisasi Papan 10x10 Awal
+  // Inisialisasi Papan 10x10 Awal (SVG viewBox="0 0 100 100" & posisi pion % otomatis skalabel saat resize)
   initBoard();
 });
