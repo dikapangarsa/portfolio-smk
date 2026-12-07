@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger: '#game',
         start: 'top 85%'
       },
-      x: 30,
+      y: 25,
       opacity: 0,
       duration: 0.7,
       delay: 0.1,

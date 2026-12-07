@@ -52,15 +52,23 @@
 /* ---------- Smartphone / Mobile (< 768px) ---------- */
 @media (max-width: 768px) {
   .section {
-    padding: 60px 0;
+    padding: 56px 0;
+  }
+
+  .section-header {
+    margin-bottom: 34px;
   }
 
   .section-title {
-    font-size: 1.8rem;
+    font-size: clamp(1.55rem, 6vw, 1.85rem);
   }
 
   .hero-title {
-    font-size: 2.2rem;
+    font-size: clamp(1.85rem, 7.5vw, 2.25rem);
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
   }
 
   /* Hamburger Menu Tampilan Mobile */
@@ -75,11 +83,13 @@
     left: -100%;
     width: 100%;
     height: calc(100vh - 70px);
+    height: calc(100dvh - 70px);
     background-color: var(--bg-main);
     border-bottom: 1px solid var(--border-color);
-    padding: 30px 20px;
+    padding: 28px 20px;
     transition: left 0.3s ease;
     overflow-y: auto;
+    z-index: 99;
   }
 
   .nav-menu.show-menu {
@@ -89,31 +99,36 @@
   .nav-list {
     flex-direction: column;
     align-items: flex-start;
-    gap: 22px;
+    gap: 20px;
   }
 
   .nav-link {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 600;
   }
 
   /* Penyesuaian Avatar Hero di Layar HP */
   .avatar-card {
-    width: 200px;
-    height: 240px;
+    width: min(70vw, 210px);
+    height: auto;
+    aspect-ratio: 260 / 300;
   }
 
   .avatar-icon {
     font-size: 3.5rem;
   }
 
+  .about-card {
+    padding: 26px 20px;
+  }
+
   /* Papan Ular Tangga 10x10 & Tabel Kontrol di Layar HP: Sangat Lega & Pas */
   .board-wrapper-rel {
-    max-width: min(96vw, 440px);
+    max-width: min(100%, 440px, 74dvh);
   }
 
   .game-controls {
-    max-width: min(96vw, 440px);
+    max-width: min(100%, 440px);
     padding: 16px;
     gap: 14px;
   }
@@ -138,7 +153,7 @@
   }
 
   .tile-num {
-    font-size: 0.58rem;
+    font-size: clamp(0.48rem, 2.2vw, 0.62rem);
   }
 
   .tile-badge {
@@ -146,14 +161,15 @@
   }
 
   .pawn {
-    width: 13px;
-    height: 13px;
+    width: clamp(11px, 3.6vw, 15px);
+    height: clamp(11px, 3.6vw, 15px);
   }
 
   .board-legend {
+    width: 100%;
     font-size: 0.72rem;
     gap: 8px;
-    padding: 6px 8px;
+    padding: 8px 10px;
   }
 
   .contact-box {
@@ -190,6 +206,41 @@
 
 /* ---------- Layar HP Sangat Ramping (< 480px) ---------- */
 @media (max-width: 480px) {
+  .container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .badge-status {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+  }
+
+  .about-card {
+    padding: 20px 14px;
+  }
+
+  .skill-card {
+    padding: 24px 16px;
+  }
+
+  .project-preview {
+    height: 185px;
+  }
+
+  .project-body {
+    padding: 18px 16px;
+  }
+
+  .game-controls {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
   .players-info {
     gap: 8px;
   }
@@ -199,12 +250,12 @@
   }
 
   .player-name {
-    font-size: 0.8rem;
-    margin-left: 6px;
+    font-size: 0.78rem;
+    margin-left: 2px;
   }
 
   .player-pos {
-    font-size: 0.78rem;
+    font-size: 0.75rem;
   }
 
   .dice-box {
@@ -220,5 +271,69 @@
   .btn-dice {
     font-size: 0.9rem;
     padding: 10px 14px;
+  }
+
+  .victory-icon {
+    font-size: 2.1rem;
+  }
+
+  .victory-title {
+    font-size: 0.95rem;
+  }
+
+  .victory-desc {
+    font-size: 0.75rem;
+    margin-bottom: 10px;
+  }
+
+  .social-links {
+    gap: 10px;
+  }
+
+  .social-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .btn-email {
+    padding: 12px 18px;
+    font-size: 0.92rem;
+  }
+}
+
+/* ---------- Layar Ekstra Kecil (< 360px, misal iPhone SE / Fold luar) ---------- */
+@media (max-width: 360px) {
+  .players-info {
+    grid-template-columns: 1fr;
+  }
+
+  .dice-box {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .game-btn-group {
+    flex-direction: column;
+  }
+
+  .btn-rules,
+  .btn-reset {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* ---------- Mode Lanskap HP / Layar Pendek (Height <= 500px) ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-section {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .board-wrapper-rel {
+    max-width: min(100%, 75vh);
+    max-width: min(100%, 75dvh);
   }
 }

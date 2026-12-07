@@ -25,7 +25,8 @@
 .board-wrapper-rel {
   position: relative;
   width: 100%;
-  max-width: 620px;
+  max-width: min(100%, 620px, 78vh);
+  max-width: min(100%, 620px, 78dvh);
   aspect-ratio: 1 / 1;
   background-color: #0b111e;
   border: 3px solid #1e293b;
@@ -326,9 +327,12 @@
   background: rgba(15, 23, 42, 0.92);
   border: 2px solid #f59e0b;
   border-radius: var(--radius-md);
-  padding: 18px 24px;
+  padding: clamp(12px, 4%, 18px) clamp(14px, 5%, 24px);
   text-align: center;
-  max-width: 85%;
+  width: min(88%, 360px);
+  max-width: 90%;
+  max-height: 90%;
+  overflow-y: auto;
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(245, 158, 11, 0.4);
   animation: bannerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   z-index: 48;
@@ -480,7 +484,8 @@
   flex-direction: column;
   gap: 18px;
   width: 100%;
-  max-width: 600px;
+  max-width: min(100%, 600px);
+  min-width: 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
@@ -489,6 +494,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  min-width: 0;
 }
 
 .player-pill {
@@ -499,6 +505,8 @@
   border-radius: var(--radius-sm);
   background-color: var(--bg-main);
   border: 1px solid var(--border-color);
+  min-width: 0;
+  gap: 6px;
 }
 
 .player-pill.active {
@@ -510,6 +518,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .dot-user { background-color: var(--user-color); }
@@ -519,13 +528,16 @@
   font-size: 0.9rem;
   font-weight: 600;
   flex: 1;
-  margin-left: 10px;
+  margin-left: 4px;
+  min-width: 0;
 }
 
 .player-pos {
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--text-main);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Kotak Dadu */
@@ -596,17 +608,18 @@
 /* Grup Tombol Kontrol Game */
 .game-btn-group {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .btn-rules {
-  flex: 1;
+  flex: 1 1 160px;
   font-size: 0.88rem;
   padding: 10px 12px;
 }
 
 .btn-reset {
-  flex: 1;
+  flex: 1 1 160px;
   font-size: 0.88rem;
   padding: 10px 12px;
 }
