@@ -122,9 +122,11 @@
     padding: 26px 20px;
   }
 
-  /* Papan Ular Tangga 10x10 & Tabel Kontrol di Layar HP: Sangat Lega & Pas */
+  /* Papan Ular Tangga 10x10 & Tabel Kontrol di Layar HP: Semua Nomor 1-100 Terlihat Jelas */
   .board-wrapper-rel {
-    max-width: min(100%, 440px, 74dvh);
+    max-width: min(100%, 440px, 75vh);
+    max-width: min(100%, 440px, 75dvh);
+    border-width: 2px;
   }
 
   .game-controls {
@@ -149,21 +151,30 @@
   }
 
   .tile {
-    padding: 2px 2px;
+    padding: 1px 2px;
   }
 
   .tile-num {
-    font-size: clamp(0.48rem, 2.2vw, 0.62rem);
-    padding: 0 2px;
+    font-size: clamp(0.48rem, 2.35vw, 0.64rem);
+    line-height: 1;
+    padding: 1px 2px;
+    white-space: nowrap;
+  }
+
+  .tile-start .tile-num,
+  .tile-finish .tile-num {
+    font-size: clamp(0.42rem, 2vw, 0.58rem);
+    padding: 1px;
   }
 
   .tile-badge {
-    display: none; /* Sembunyikan badge teks di HP agar 100 kotak tetap sangat rapi dan nomor terlihat jelas */
+    display: none; /* Sembunyikan badge teks di HP agar 100 kotak tetap sangat rapi dan nomor 1-100 terlihat jelas */
   }
 
   .pawn {
     width: clamp(11px, 3.6vw, 15px);
     height: clamp(11px, 3.6vw, 15px);
+    border-width: 2px;
   }
 
   .board-legend {
@@ -210,6 +221,12 @@
   .container {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  /* Maksimalkan lebar papan ular tangga di layar HP agar semua nomor 1-100 muat lega */
+  .game-section .container {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .section {
