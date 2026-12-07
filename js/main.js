@@ -29,6 +29,43 @@
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
+  // 0. Toggle Dark / Light Mode dengan Persistensi localStorage
+  const themeToggle = document.getElementById('themeToggle');
+  const themeToggleIcon = document.getElementById('themeToggleIcon');
+  const rootEl = document.documentElement;
+
+  const applyThemeUI = (theme) => {
+    const isLight = theme === 'light';
+    if (isLight) {
+      rootEl.setAttribute('data-theme', 'light');
+    } else {
+      rootEl.removeAttribute('data-theme');
+    }
+    if (themeToggleIcon) {
+      themeToggleIcon.className = isLight ? 'ri-moon-line' : 'ri-sun-line';
+    }
+    if (themeToggle) {
+      const label = isLight ? 'Ganti ke Mode Gelap' : 'Ganti ke Mode Terang';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+    }
+  };
+
+  // Sinkronkan ikon dengan tema aktif saat halaman dimuat
+  const initialTheme = rootEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyThemeUI(initialTheme);
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = rootEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+      applyThemeUI(nextTheme);
+      try {
+        localStorage.setItem('portfolio_theme', nextTheme);
+      } catch (e) {}
+    });
+  }
+
   // 1. Inisialisasi Hamburger Menu Mobile
   const navToggle = document.getElementById('navToggle');
   const navMenu = document.getElementById('navMenu');

@@ -6,6 +6,18 @@
   <meta name="description" content="Personal Portfolio Website Siswa SMK - Web Developer & Tech Enthusiast">
   <title>Portofolio Siswa SMK | Web Developer</title>
 
+  <!-- Terapkan tema tersimpan lebih awal agar tidak berkedip saat halaman dibuka -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('portfolio_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Preconnect CDN untuk mempercepat pemuatan aset awal -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,10 +54,16 @@
         </ul>
       </nav>
 
-      <!-- Tombol Hamburger Mobile -->
-      <button class="nav-toggle" id="navToggle" aria-label="Buka Menu">
-        <i class="ri-menu-3-line" id="navToggleIcon"></i>
-      </button>
+      <!-- Tombol Aksi Navbar (Toggle Tema & Hamburger Mobile) -->
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti ke Mode Terang" title="Ganti ke Mode Terang">
+          <i class="ri-sun-line" id="themeToggleIcon"></i>
+        </button>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka Menu">
+          <i class="ri-menu-3-line" id="navToggleIcon"></i>
+        </button>
+      </div>
     </div>
   </header>
 

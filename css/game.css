@@ -28,11 +28,11 @@
   max-width: min(100%, 620px, 78vh);
   max-width: min(100%, 620px, 78dvh);
   aspect-ratio: 1 / 1;
-  background-color: #0b111e;
-  border: 3px solid #1e293b;
+  background-color: var(--board-bg);
+  border: 3px solid var(--board-border);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--board-shadow);
 }
 
 /* Layer 1: Papan Kotak-Kotak (Grid 10x10 = 100 Kotak)
@@ -73,7 +73,7 @@
 /* Kotak Sel / Tile 10x10 (Tanpa z-index & contain: layout/paint agar teks nomor bisa naik di atas SVG ular/tangga) */
 .tile {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--tile-border);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -84,11 +84,11 @@
 }
 
 .tile-even {
-  background-color: rgba(30, 41, 59, 0.55);
+  background-color: var(--tile-even-bg);
 }
 
 .tile-odd {
-  background-color: rgba(15, 23, 42, 0.85);
+  background-color: var(--tile-odd-bg);
 }
 
 /* Penanda Nomor Kotak (Berada di atas badan ular & tangga agar tidak pernah terhalang) */
@@ -99,12 +99,12 @@
   width: fit-content;
   font-size: 0.76rem;
   font-weight: 800;
-  color: #f1f5f9;
+  color: var(--tile-num-color);
   line-height: 1.1;
   padding: 1px 3px;
   border-radius: 3px;
-  background-color: rgba(11, 17, 30, 0.55);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  background-color: var(--tile-num-bg);
+  text-shadow: var(--tile-num-shadow);
 }
 
 /* Start (Kotak 1) & Finish (Kotak 100) */
@@ -487,7 +487,7 @@
   width: 100%;
   max-width: min(100%, 600px);
   min-width: 0;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--card-shadow);
 }
 
 /* Status Bidak Pemain */
@@ -691,4 +691,51 @@
   color: #f59e0b;
   font-size: 0.95rem;
   flex-shrink: 0;
+}
+
+/* ---------- Penyesuaian Light Mode untuk Papan & Lencana Game ---------- */
+[data-theme="light"] .tile-start {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), #ecfdf5);
+}
+
+[data-theme="light"] .tile-start .tile-num {
+  color: #047857;
+}
+
+[data-theme="light"] .tile-finish {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), #fffbeb);
+}
+
+[data-theme="light"] .tile-finish .tile-num {
+  color: #b45309;
+}
+
+[data-theme="light"] .badge-ladder {
+  background-color: #d1fae5;
+  color: #065f46;
+  border-color: #34d399;
+}
+
+[data-theme="light"] .badge-snake {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+}
+
+[data-theme="light"] .badge-finish {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fbbf24;
+}
+
+[data-theme="light"] .ladder-rail {
+  stroke: #059669;
+}
+
+[data-theme="light"] .ladder-rung {
+  stroke: #10b981;
+}
+
+[data-theme="light"] .pawn {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.45);
 }
