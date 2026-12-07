@@ -35,7 +35,8 @@
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
 }
 
-/* Layer 1: Papan Kotak-Kotak (Grid 10x10 = 100 Kotak) */
+/* Layer 1: Papan Kotak-Kotak (Grid 10x10 = 100 Kotak)
+   Catatan: Jangan beri z-index pada .game-board / .tile agar nomor kotak (z-index: 5) bisa tampil DI ATAS ular & tangga (z-index: 3) */
 .game-board {
   position: absolute;
   top: 0;
@@ -45,7 +46,6 @@
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   grid-template-rows: repeat(10, 1fr);
-  z-index: 1;
 }
 
 /* Layer 2: Overlay Visual Tangga & Ular (SVG Vector) Berada di Bawah Pion */
@@ -70,7 +70,7 @@
   z-index: 10;
 }
 
-/* Kotak Sel / Tile 10x10 */
+/* Kotak Sel / Tile 10x10 (Tanpa z-index & contain: layout/paint agar teks nomor bisa naik di atas SVG ular/tangga) */
 .tile {
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.07);
@@ -80,9 +80,7 @@
   padding: 4px 5px;
   transition: background-color 0.25s ease;
   font-size: 0.72rem;
-  z-index: 1;
   user-select: none;
-  contain: layout style paint;
 }
 
 .tile-even {
@@ -93,12 +91,20 @@
   background-color: rgba(15, 23, 42, 0.85);
 }
 
-/* Penanda Nomor Kotak (Jelas & Kontras Tinggi) */
+/* Penanda Nomor Kotak (Berada di atas badan ular & tangga agar tidak pernah terhalang) */
 .tile-num {
+  position: relative;
+  z-index: 5;
+  display: inline-block;
+  width: fit-content;
   font-size: 0.76rem;
   font-weight: 800;
-  color: #cbd5e1;
-  line-height: 1;
+  color: #f1f5f9;
+  line-height: 1.1;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: rgba(11, 17, 30, 0.55);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 /* Start (Kotak 1) & Finish (Kotak 100) */
@@ -122,8 +128,10 @@
   font-weight: 800;
 }
 
-/* Badge Indikator Khusus di Dalam Kotak */
+/* Badge Indikator Khusus di Dalam Kotak (Di atas garis ular/tangga agar terbaca jelas) */
 .tile-badge {
+  position: relative;
+  z-index: 5;
   font-size: 0.55rem;
   font-weight: 700;
   padding: 1px 3px;
@@ -135,15 +143,15 @@
 }
 
 .badge-ladder {
-  background-color: rgba(16, 185, 129, 0.25);
+  background-color: rgba(6, 46, 36, 0.9);
   color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.4);
+  border: 1px solid rgba(16, 185, 129, 0.55);
 }
 
 .badge-snake {
-  background-color: rgba(239, 68, 68, 0.25);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background-color: rgba(69, 14, 14, 0.9);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.55);
 }
 
 /* Bidak Pion dengan Posisi Absolut Presisi di Atas Visual Tangga & Ular */
@@ -281,7 +289,7 @@
 /* Kotak Finish Berdenyut Emas */
 .tile-finish.celebrate-finish {
   animation: finishGlowPulse 0.8s infinite alternate ease-in-out !important;
-  z-index: 5 !important;
+  z-index: 2 !important;
 }
 
 @keyframes finishGlowPulse {

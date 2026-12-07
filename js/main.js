@@ -6,34 +6,26 @@
  */
 
 // ===================================================
-// LENIS SMOOTH SCROLL (On-Demand RAF: 0% Beban CPU saat Idle & Bebas Lag di Laptop)
+// LENIS SMOOTH SCROLL (Smooth Scroll Halus & Responsif)
 // ===================================================
 (function initLenis() {
   if (typeof Lenis === 'undefined') return;
 
   const lenis = new Lenis({
-    lerp: 0.14,
-    smoothWheel: false,     // Biarkan scroll mouse/touchpad native browser (compositor GPU, 0 lag di laptop)
-    smoothTouch: false,
+    lerp: 0.12,             // Nilai interpolasi halus & responsif
+    wheelMultiplier: 1.0,   // Kecepatan gulir mouse natural 1:1
+    touchMultiplier: 1.0,
+    smoothWheel: true,      // Aktifkan smooth scroll saat menggunakan mouse wheel / touchpad
+    smoothTouch: false,     // Layar sentuh tetap native agar tetap ringan di HP
   });
 
   window.__lenis = lenis;
-  let rafId = null;
 
   function raf(time) {
     lenis.raf(time);
-    if (lenis.isScrolling) {
-      rafId = requestAnimationFrame(raf);
-    } else {
-      rafId = null;
-    }
+    requestAnimationFrame(raf);
   }
-
-  window.__startLenisScroll = function () {
-    if (!rafId) {
-      rafId = requestAnimationFrame(raf);
-    }
-  };
+  requestAnimationFrame(raf);
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -103,14 +95,13 @@ document.addEventListener('DOMContentLoaded', () => {
           window.history.pushState(null, null, href);
         }
 
-        // Luncurkan animasi scrolling otomatis yang halus & ringan
+        // Luncurkan animasi scrolling otomatis yang halus & responsif
         if (window.__lenis) {
           window.__lenis.scrollTo(target, {
             offset: -70,     // Offset tinggi navbar agar judul tidak tertutup
-            duration: 1.0,   // Durasi gliding cepat & responsif
+            duration: 1.15,  // Durasi gliding halus
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           });
-          if (window.__startLenisScroll) window.__startLenisScroll();
         } else {
           target.scrollIntoView({ behavior: 'smooth' });
         }
@@ -207,6 +198,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     gsap.registerPlugin(ScrollTrigger);
+
+    // Sync ScrollTrigger dengan Lenis smooth scroll
+    if (window.__lenis) {
+      window.__lenis.on('scroll', ScrollTrigger.update);
+    }
 
     // --- A. Hero Section Intro Timeline (Ringan & Cepat) ---
     const heroTL = gsap.timeline({ defaults: { ease: 'power2.out' } });
